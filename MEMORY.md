@@ -552,3 +552,13 @@
   - Corregidos 2 enlaces relativos en `.agents/skills/antislop-ui/references/upstream.md` (`CORE-WEB-VITALS.md` y `WEB-BASELINE.md`) y actualizados `scripts/agy_skill_router.py`, `scripts/mcp/tools/meta.py`, `scripts/mcp/test_skills_integration.py` y `.agents/skills/mycelial-codemode/SKILL.md` de `16/16` a `23/23` skills.
 - **Archivos / Símbolos:** `.antislop/settings.json`, `.agents/rules/antislop-during.md`, `.agents/rules/antislop-routing.md`, `.agents/skills/antislop*/**`, `.agents/skills/mycelial-codemode/SKILL.md`, `AGENTS.md`, `GEMINI.md`, `scripts/agy_skill_router.py`, `scripts/mcp/tools/meta.py`, `scripts/mcp/test_skills_integration.py`.
 - **Verificación / Skills / Estado:** `validate_agent_skills.py` OK (`23` skills, `92` links, `99` tools / `18` tags / `10` resources); `unittest test_skills_integration.py test_server.py` (`9/9` OK); `deslop_check.py --base origin/main --strict` (`0` hallazgos). Skills actualizadas: `mycelial-codemode` y las 7 `antislop*`. Listo para commit, push, PR, CI y merge a `main`.
+
+
+## [2027-01-01 12:20] - Pasada integral `antislop` (`during`) en UI, copy y comentarios
+- **Tipo:** `CORRECCIÓN`
+- **Resumen:**
+  - Ejecutada auditoría integral `antislop` (`during`) en las 16 clases de `client/screen/` y `client/hud/`, copy visible (`en_us.json`, `es_es.json`, `README.md`, 18 docs `.md`) y comentarios de código.
+  - En `CodexPageWidgetRenderer.renderEntityWidget`, las animaciones continuas (pulso del borde, línea de escaneo y rotación `Math.sin` en reposo) quedaron condicionadas a `MycelialClientConfig.isReducedUiMotion()` conforme a `DESIGN.md` (`MOTION 1`), y el color base del borde pasó a usar `MycelialUiPalette.ACCENT_CYAN`.
+  - Sin hallazgos accionables en copy ni comentarios (`0` em-dashes `R-02`, `0` bloques de 4+ comentarios consecutivos en UI; `unlock`/`seamless` y `Math.sin` en `BioScannerCodexScreen.java:1371` confirmados como terminología técnica/geometría estática).
+- **Archivos / Símbolos:** `src/main/java/com/alex/mycelialmind/client/screen/CodexPageWidgetRenderer.java` (`renderEntityWidget`).
+- **Verificación / Skills / Estado:** `spotlessApply compileJava` (`BUILD SUCCESSFUL`), `deslop_check.py --base origin/main --strict` (`0` hallazgos). Skills revisadas (`antislop`, `antislop-ui`, `antislop-copywriting`, `antislop-code`, `antislop-human`): sin cambios requeridos. Listo para PR, CI y merge a `main`.
