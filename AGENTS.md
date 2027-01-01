@@ -21,8 +21,9 @@ Toda auditoría de suites, exploración de registros/IA/activos y control automa
 - **Puerta de cierre Git (`deslop` + commit + push + CI + merge):** [.agents/rules/git-auto-commit.md](.agents/rules/git-auto-commit.md). Ninguna tarea con cambios propios verificados puede cerrar sin commit ni push a `origin` (salvo instrucción explícita o bloqueo real).
 - **Objetivo del mod e iniciativa inédita:** [.agents/rules/mod-vision-and-originality.md](.agents/rules/mod-vision-and-originality.md).
 - **Mixins, DataGen y NeoForge Anti-Slop:** [.agents/rules/mixins-and-datagen.md](.agents/rules/mixins-and-datagen.md) y [.agents/rules/neoforge-anti-slop.md](.agents/rules/neoforge-anti-slop.md).
+- **Antislop (`during`) para UI, copy y comentarios:** [.agents/rules/antislop-during.md](.agents/rules/antislop-during.md), [.antislop/settings.json](.antislop/settings.json) y [DESIGN.md](DESIGN.md).
 
-## 6. Enrutamiento Automático de Skills (`16/16`)
+## 6. Enrutamiento Automático de Skills (`23/23`)
 
 | Skill | Dominio / Rutas clave | Herramienta CodeMode principal |
 | --- | --- | --- |
@@ -42,3 +43,10 @@ Toda auditoría de suites, exploración de registros/IA/activos y control automa
 | `clean-slop` | `config/pmd/**`, `rewrite.yml`, `/clean-slop` | `run_clean_slop_check` |
 | `deslop` | `scripts/deslop_check.py`, `scripts/antigravity_deslop_hook.py` | `run_deslop_check` |
 | `blockbench-mcp` | `.mcp.json`, `.agents/skills/blockbench-mcp/`, modelos Blockbench | `audit_mod_assets`, `get_uv_manifest` |
+| `antislop` | `.antislop/settings.json`, `DESIGN.md`, UI/copy/comentarios (`during`) | `run_skill_dod` |
+| `antislop-ui` | `client/screen/`, `client/hud/`, estudios web/HTML/CSS | `run_skill_dod` |
+| `antislop-copywriting` | `lang/*.json`, `docs/**/*.md`, `README.md` | `run_deslop_check` |
+| `antislop-code` | Higiene de comentarios de código | `run_deslop_check` |
+| `antislop-human` | Contraste WCAG, teclado, foco y accesibilidad | `run_skill_dod` |
+| `antislop-layoutmobile` | Reflow responsive, grids y tap targets | `run_skill_dod` |
+| `antislop-pixel` | Reproducción UI 1:1 y specs desde capturas | `run_skill_dod` |

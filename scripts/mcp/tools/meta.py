@@ -649,7 +649,7 @@ async def run_skill_dod(
     include_gametests: bool = False,
     test_filter: str = "",
 ) -> dict[str, Any]:
-    """Universal 16/16 skill Definition-of-Done runner dispatching any workspace skill via CodeMode."""
+    """Universal 23/23 skill Definition-of-Done runner dispatching any workspace skill via CodeMode."""
     if skill_name == "neoforge-modding":
         return await run_modding_dod(
             include_gradle=include_gradle,
@@ -733,6 +733,28 @@ async def run_skill_dod(
             ("blockbench_status", lambda: _s.get_blockbench_status(auto_launch=False)),
             ("assets", lambda: _s.audit_mod_assets()),
             ("uv_manifest", lambda: _s.get_uv_manifest()),
+        ],
+        "antislop": [
+            ("validate_skills", lambda: validate_skills()),
+            ("deslop", lambda: run_deslop_check(base_ref="origin/main")),
+        ],
+        "antislop-ui": [
+            ("validate_skills", lambda: validate_skills()),
+        ],
+        "antislop-copywriting": [
+            ("deslop", lambda: run_deslop_check(base_ref="origin/main")),
+        ],
+        "antislop-code": [
+            ("deslop", lambda: run_deslop_check(base_ref="origin/main")),
+        ],
+        "antislop-human": [
+            ("validate_skills", lambda: validate_skills()),
+        ],
+        "antislop-layoutmobile": [
+            ("validate_skills", lambda: validate_skills()),
+        ],
+        "antislop-pixel": [
+            ("validate_skills", lambda: validate_skills()),
         ],
     }
 
