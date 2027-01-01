@@ -238,12 +238,12 @@ public final class HyphalVerletRope {
         return smooth;
     }
 
-    /** Selects 3D tube polygon sides by squared camera distance (6 close, 4 mid, 2 crossed far). */
+    /** Selects 3D tube polygon sides by squared camera distance (6 <= 16m, 4 <= 36m, 2 > 36m). */
     public static int selectTubeSidesForDistanceSq(double distSq) {
-        if (!Double.isFinite(distSq) || distSq <= 400.0D) {
+        if (!Double.isFinite(distSq) || distSq <= 256.0D) {
             return 6;
         }
-        if (distSq <= 2304.0D) {
+        if (distSq <= 1296.0D) {
             return 4;
         }
         return 2;

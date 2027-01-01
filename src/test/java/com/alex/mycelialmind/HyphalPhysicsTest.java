@@ -691,7 +691,11 @@ class HyphalPhysicsTest {
         assertEquals(Vec3.ZERO, HyphalVerletRope.computeSpatialWind(2, 1.2D, 0.0D));
 
         assertEquals(6, HyphalVerletRope.selectTubeSidesForDistanceSq(100.0D));
+        assertEquals(6, HyphalVerletRope.selectTubeSidesForDistanceSq(256.0D));
+        assertEquals(4, HyphalVerletRope.selectTubeSidesForDistanceSq(256.01D));
         assertEquals(4, HyphalVerletRope.selectTubeSidesForDistanceSq(900.0D));
+        assertEquals(4, HyphalVerletRope.selectTubeSidesForDistanceSq(1296.0D));
+        assertEquals(2, HyphalVerletRope.selectTubeSidesForDistanceSq(1296.01D));
         assertEquals(2, HyphalVerletRope.selectTubeSidesForDistanceSq(3600.0D));
     }
 

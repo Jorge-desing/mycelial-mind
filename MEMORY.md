@@ -579,3 +579,12 @@
   - Rendimiento: broad-phase `AABB` expandido por hebra (`computeExpandedBounds`) en `HyphalVascularNetwork.buildLocalAdjacency` antes de evaluar `endpointsTouchNodes`, y constantes estaticas `UNIT_X/UNIT_Y` zero-GC en `HyphalVerletRope`.
 - **Archivos / Símbolos:** `HyphalPhysics.java`, `HyphalMorphology.java`, `HyphalAdaptiveArchitectureEngine.java`, `HyphalVascularNetwork.java`, `HyphalVerletRope.java`, `HyphalPhysicsTest.java`, `.agents/skills/mycelial-ai-hive/references/world-ecosystems-and-integration.md`.
 - **Verificación / Skills / Estado:** Local: `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `HiveProgressionAndTelemetryUnitTest`, `@GameTest` aislado `hyphal_verlet_filament`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-ai-hive/references/world-ecosystems-and-integration.md`.
+
+## [2027-01-01 15:23] - Tercera pasada de optimizacion limpia de bajo nivel en hifas
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - `HyphalSiegeDirector.feedNearbyStrandsFromTraffic` ahora devuelve `boolean nearStrand` para reutilizar el escaneo de entidades en `recordPlayerRouteFootstep` y evitar el segundo `getEntitiesOfClass` de `isNearHyphalVein` cuando ya hay una hebra cercana.
+  - Fusionados `hasWaterNearby` y `hasHeatNearby` en `HyphalVeinEntity.sampleWaterAndHeatNearby` (un solo recorrido de `6` vecinos con `MutableBlockPos` y salida temprana cuando se detectan ambos flags).
+  - Ajustado LOD de `HyphalVerletRope.selectTubeSidesForDistanceSq` de `20m / 48m` (`400 / 2304`) a `16m / 36m` (`256 / 1296`) sin alterar fisica ni clima.
+- **Archivos / Símbolos:** `HyphalSiegeDirector.java`, `HyphalVeinEntity.java`, `HyphalVerletRope.java`, `HyphalPhysicsTest.java`, `.agents/skills/mycelial-ai-hive/references/world-ecosystems-and-integration.md`.
+- **Verificación / Skills / Estado:** Local: `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `@GameTest` aislado `hyphal_route_ambush`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-ai-hive/references/world-ecosystems-and-integration.md`.

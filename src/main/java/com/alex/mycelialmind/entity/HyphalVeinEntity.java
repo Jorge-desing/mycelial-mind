@@ -1462,7 +1462,8 @@ public class HyphalVeinEntity extends Entity {
         }
         BlockPos mid = BlockPos.containing(getMidpointNode());
         BlockPos tip = getTipAnchor();
-        if (hasHeatNearby(serverLevel, mid) || hasHeatNearby(serverLevel, tip)) {
+        if ((sampleWaterAndHeatNearby(serverLevel, mid) & 2) != 0
+                || (sampleWaterAndHeatNearby(serverLevel, tip) & 2) != 0) {
             cauterizeStrand();
             return;
         }
@@ -2085,41 +2086,46 @@ public class HyphalVeinEntity extends Entity {
 
     public void recomputeTurgor(ServerLevel level) {
         BlockPos midPos = BlockPos.containing(getMidpointNode());
-        boolean wet = level.isRainingAt(midPos) || hasWaterNearby(level, midPos);
-        boolean hot = level.dimension() == Level.NETHER || hasHeatNearby(level, midPos);
+        boolean wet = level.isRainingAt(midPos);
+        boolean hot = level.dimension() == Level.NETHER;
+        if (!wet || !hot) {
+            int flags = sampleWaterAndHeatNearby(level, midPos);
+            wet = wet || (flags & 1) != 0;
+            hot = hot || (flags & 2) != 0;
+        }
         float next = HyphalPhysics.computeTurgor(getNutrient(), wet, hot);
         if (Math.abs(next - getTurgor()) >= 0.05F) {
             setTurgor(next);
         }
     }
 
-    private static boolean hasWaterNearby(Level level, BlockPos pos) {
+    private static int sampleWaterAndHeatNearby(Level level, BlockPos pos) {
+        int flags = 0;
         if (level.getFluidState(pos).is(FluidTags.WATER)) {
-            return true;
+            flags |= 1;
         }
         BlockPos.MutableBlockPos adj = new BlockPos.MutableBlockPos();
         for (Direction dir : MycelialDirections.ALL) {
             adj.setWithOffset(pos, dir);
-            if (level.getFluidState(adj).is(FluidTags.WATER)) {
-                return true;
+            var fluid = level.getFluidState(adj);
+            if ((flags & 1) == 0 && fluid.is(FluidTags.WATER)) {
+                flags |= 1;
+            }
+            if ((flags & 2) == 0) {
+                if (fluid.is(FluidTags.LAVA)) {
+                    flags |= 2;
+                } else {
+                    BlockState st = level.getBlockState(adj);
+                    if (st.is(Blocks.FIRE) || st.is(Blocks.SOUL_FIRE) || st.is(Blocks.MAGMA_BLOCK)) {
+                        flags |= 2;
+                    }
+                }
+            }
+            if (flags == 3) {
+                break;
             }
         }
-        return false;
-    }
-
-    private static boolean hasHeatNearby(Level level, BlockPos pos) {
-        BlockPos.MutableBlockPos adj = new BlockPos.MutableBlockPos();
-        for (Direction dir : MycelialDirections.ALL) {
-            adj.setWithOffset(pos, dir);
-            if (level.getFluidState(adj).is(FluidTags.LAVA)) {
-                return true;
-            }
-            BlockState st = level.getBlockState(adj);
-            if (st.is(Blocks.FIRE) || st.is(Blocks.SOUL_FIRE) || st.is(Blocks.MAGMA_BLOCK)) {
-                return true;
-            }
-        }
-        return false;
+        return flags;
     }
 
     /**

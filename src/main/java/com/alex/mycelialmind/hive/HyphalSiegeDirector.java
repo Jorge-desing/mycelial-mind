@@ -352,8 +352,9 @@ public final class HyphalSiegeDirector {
                 chunkPos, groundPos, changedChunk, inProtected, nearSymbiotic, crouching, level.getGameTime(), false);
 
         HiveBlackboard.getInfluenceMap(level).addInfluence(groundPos, 0.08F, 0.0F, 0.12F);
+        boolean nearTrafficStrand = false;
         if (!inProtected && !nearSymbiotic && !inRemission) {
-            feedNearbyStrandsFromTraffic(level, groundPos, crouching);
+            nearTrafficStrand = feedNearbyStrandsFromTraffic(level, groundPos, crouching);
         }
 
         if (HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(density, inProtected)
@@ -364,7 +365,7 @@ public final class HyphalSiegeDirector {
             sproutRouteVeinsInChunk(level, hive, chunkPos);
         }
 
-        boolean nearVein = isNearHyphalVein(level, hive, player.blockPosition());
+        boolean nearVein = nearTrafficStrand || isNearHyphalVein(level, hive, player.blockPosition());
         if (nearVein && !inProtected && !inRemission && hive.canTriggerRouteAmbush(chunkPos, level.getGameTime())) {
             spawnRouteTacticalAmbush(level, hive, player, groundPos);
         }
@@ -489,13 +490,21 @@ public final class HyphalSiegeDirector {
         return true;
     }
 
-    private static void feedNearbyStrandsFromTraffic(ServerLevel level, BlockPos groundPos, boolean isCrouching) {
+    private static boolean feedNearbyStrandsFromTraffic(ServerLevel level, BlockPos groundPos, boolean isCrouching) {
         AABB box = new AABB(groundPos).inflate(HyphalPhysics.TRAFFIC_FEED_RADIUS);
+        boolean nearStrand = false;
         for (HyphalVeinEntity strand : level.getEntitiesOfClass(HyphalVeinEntity.class, box)) {
-            if (!strand.isRemoved() && strand.hasRoot() && !strand.isCauterized() && !strand.isSymbioticGraft()) {
+            if (strand.isRemoved()) {
+                continue;
+            }
+            if (strand.touchesBlockPos(groundPos, 1.8D)) {
+                nearStrand = true;
+            }
+            if (strand.hasRoot() && !strand.isCauterized() && !strand.isSymbioticGraft()) {
                 strand.feedFromTraffic(level, isCrouching);
             }
         }
+        return nearStrand;
     }
 
     public static int sproutRouteVeinsInChunk(ServerLevel level, HiveMindSavedData hive, ChunkPos chunkPos) {
