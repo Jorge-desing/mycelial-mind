@@ -597,3 +597,12 @@
   - Creada la skill `.agents/skills/mycelial-hyphal-physics/SKILL.md` (`24/24` skills registradas en `AGENTS.md`, `scripts/agy_skill_router.py` y `mycelial-codemode/SKILL.md`), su referencia `references/xpbd-cosserat-guide.md` y el laboratorio ejecutable `scripts/hyphal_physics_lab.py` (bench Verlet/XPBD para las 4 morfologías + comparativa real `PyElastica CosseratRod`).
 - **Archivos / Símbolos:** `.agents/skills/mycelial-hyphal-physics/{SKILL.md,references/xpbd-cosserat-guide.md,scripts/hyphal_physics_lab.py}`, `AGENTS.md`, `scripts/agy_skill_router.py`, `.agents/skills/mycelial-codemode/SKILL.md`.
 - **Verificación / Skills / Estado:** `hyphal_physics_lab.py` (`all_stable: true`, `PyElastica CosseratRod` `16` elementos `tip_y_after_80ms = -0.0314`, `max_sag_after_80ms = 0.0336`, `finite: true`), `validate_agent_skills.py` (`24` skills, `97` links), `run_deslop_check` (`0` hallazgos).
+
+## [2027-01-01 16:02] - Evolucion del solver de hifas a XPBD real con compliance dinamica
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Añadido `xpbdCompliance()` en `HyphalMorphology` calibrado con `hyphal_physics_lab.py` y `PyElastica 1.0.0` (`EXPLORATORY = 0.0040`, `ARTERIAL = 0.0018`, `TENDON = 0.0003`, `SPORANGIAL = 0.0025`).
+  - Implementado solver XPBD zero-GC en `HyphalVerletRope`: `xpbdLambdas` en `SolverWorkspace`, `computeXpbdCompliance(morphology, turgor, cauterized)` (mas turgencia o cauterizacion = menor compliance / mas rigida) y `solveXpbdSegmentPass(...)`, junto a sobrecarga 24-arg retrocompatible de `stepVerletAdvanced`.
+  - Cableada la compliance dinamica en `HyphalVeinEntity.stepRopeVerlet` y añadida cobertura JUnit `xpbdComplianceAndSegmentPassStabilizeMorphologies` en `HyphalPhysicsTest`.
+- **Archivos / Símbolos:** `HyphalMorphology.java`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`, `.agents/skills/mycelial-hyphal-physics/SKILL.md`.
+- **Verificación / Skills / Estado:** Local: `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `@GameTest` aislado `hyphal_verlet_filament`, `hyphal_physics_lab.py` (`all_stable: true`, `PyElastica CosseratRod` `finite: true`), `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-hyphal-physics`.

@@ -700,6 +700,69 @@ class HyphalPhysicsTest {
     }
 
     @Test
+    void xpbdComplianceAndSegmentPassStabilizeMorphologies() {
+        double cTendon = HyphalVerletRope.computeXpbdCompliance(HyphalMorphology.TENDON, 0.5F, false);
+        double cArterial = HyphalVerletRope.computeXpbdCompliance(HyphalMorphology.ARTERIAL, 0.5F, false);
+        double cSporangial = HyphalVerletRope.computeXpbdCompliance(HyphalMorphology.SPORANGIAL, 0.5F, false);
+        double cExploratory = HyphalVerletRope.computeXpbdCompliance(HyphalMorphology.EXPLORATORY, 0.5F, false);
+
+        assertTrue(cTendon < cArterial && cArterial < cSporangial && cSporangial < cExploratory);
+        assertTrue(HyphalVerletRope.computeXpbdCompliance(HyphalMorphology.TENDON, 1.0F, false)
+                < HyphalVerletRope.computeXpbdCompliance(HyphalMorphology.TENDON, 0.0F, false));
+        assertTrue(HyphalVerletRope.computeXpbdCompliance(HyphalMorphology.EXPLORATORY, 0.5F, true) < cExploratory);
+
+        double[] px = {0.0D, 1.4D, 2.0D};
+        double[] py = {0.0D, 0.0D, 0.0D};
+        double[] pz = {0.0D, 0.0D, 0.0D};
+        double[] invMass = {0.0D, 1.0D, 0.0D};
+        double[] lambdas = {0.0D, 0.0D};
+        HyphalVerletRope.solveXpbdSegmentPass(px, py, pz, invMass, lambdas, 3, 1.0D, 0.001D, false);
+        assertEquals(0.0D, px[0], 1.0E-9D);
+        assertEquals(2.0D, px[2], 1.0E-9D);
+        assertTrue(Math.abs(px[1] - 1.0D) < 0.01D, "XPBD pass must pull stretched midpoint back near equilibrium");
+
+        Vec3 a = new Vec3(0.0D, 5.0D, 0.0D);
+        Vec3 b = new Vec3(4.0D, 5.0D, 0.0D);
+        var ws = new HyphalVerletRope.SolverWorkspace();
+        for (HyphalMorphology morph : HyphalMorphology.VALUES) {
+            Vec3[] pos = HyphalVerletRope.initCatenary(a, b, 9, 4.32D);
+            Vec3[] prev = pos.clone();
+            double compliance = HyphalVerletRope.computeXpbdCompliance(morph, 0.75F, false);
+            HyphalVerletRope.StepOutcome outcome = null;
+            for (int tick = 0; tick < 60; tick++) {
+                outcome = HyphalVerletRope.stepVerletAdvanced(
+                        pos,
+                        prev,
+                        a,
+                        b,
+                        true,
+                        true,
+                        4.32D / 8.0D,
+                        HyphalVerletRope.effectiveGravityForMorphology(0.75F, morph),
+                        HyphalVerletRope.DEFAULT_DAMPING,
+                        HyphalVerletRope.bendingStiffnessForMorphology(0.75F, morph),
+                        Vec3.ZERO,
+                        tick * 0.08D,
+                        0.0D,
+                        5,
+                        2,
+                        HyphalVerletRope.stretchDampingForMorphology(morph),
+                        null,
+                        null,
+                        -1.0F,
+                        0.0F,
+                        ws,
+                        0.0F,
+                        HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH,
+                        compliance);
+            }
+            assertNotNull(outcome);
+            assertTrue(Double.isFinite(outcome.kineticEnergy()));
+            assertTrue(outcome.maxSegmentStrain() <= morph.maxTensionRatio());
+        }
+    }
+
+    @Test
     void morphologyHysteresisPreventsSingleTickFlickerAndSupportsImmediateSwitch() {
         var first = HyphalPhysics.stepMorphologyHysteresis(
                 HyphalMorphology.EXPLORATORY, null, 0, HyphalMorphology.TENDON, false);

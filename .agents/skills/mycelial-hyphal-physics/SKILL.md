@@ -14,9 +14,9 @@ Guía especializada para desarrollar, ajustar y verificar el motor de física 3D
 ## 1. Mapa de Subsistemas en el Repositorio
 
 - **Solver puro (sin Minecraft `Level`):**
-  - `src/main/java/com/alex/mycelialmind/hive/HyphalVerletRope.java`: integración Verlet, Gauss-Seidel alternante, strain-limiting, catenaria parabólica, colisión contra `VoxelShape`, ondas sísmicas, spline Catmull-Rom y LOD `16m / 36m` (`256 / 1296`).
+  - `src/main/java/com/alex/mycelialmind/hive/HyphalVerletRope.java`: integración Verlet + **XPBD** (`solveXpbdSegmentPass`, `computeXpbdCompliance`, `xpbdLambdas` en `SolverWorkspace` zero-GC), Gauss-Seidel alternante, strain-limiting, catenaria parabólica, colisión contra `VoxelShape`, ondas sísmicas, spline Catmull-Rom y LOD `16m / 36m` (`256 / 1296`).
   - `src/main/java/com/alex/mycelialmind/hive/HyphalPhysics.java`: constantes globales (`MAX_STRANDS_PER_CHUNK = 8`, `DEFAULT_ROOT_TRAVERSAL_THRESHOLD = 10`, `DEFAULT_GROWTH_INTERVAL_TICKS = 20`, `INITIAL_SPROUT_NUTRIENT = 3`, `MIN_ACTIVE_GROWTH_NUTRIENT = 5`, `DORMANT_NUTRIENT_FLOOR = 1`, `TENDON_WHIPLASH_DAMAGE = 3.0F`, `CHITIN_BOOTS_RESIDUAL_DRAG = 0.50F`, `SPORANGIAL_MATURATION_STEP = 0.005F`, `SPORANGIAL_HARVEST_THRESHOLD = 0.65F`) y BFS vascular (`computeVascularNutrients`).
-  - `src/main/java/com/alex/mycelialmind/hive/HyphalMorphology.java`: `EXPLORATORY` (`sensoryRadius = 2.6D`), `ARTERIAL` (`bareDragBase = 0.74F`), `TENDON` (`bareDragBase = 0.56F`), `SPORANGIAL`.
+  - `src/main/java/com/alex/mycelialmind/hive/HyphalMorphology.java`: `EXPLORATORY` (`sensoryRadius = 2.6D`, `xpbdCompliance = 0.0040D`), `ARTERIAL` (`bareDragBase = 0.74F`, `0.0018D`), `TENDON` (`bareDragBase = 0.56F`, `0.0003D`), `SPORANGIAL` (`0.0025D`).
 - **Runtime, Red y Render:**
   - `src/main/java/com/alex/mycelialmind/hive/HyphalVascularNetwork.java`: raíz primaria (epigenética `>= 55`), anastomosis, `reconcileLocalConnectivity` con broad-phase `AABB` (`computeExpandedBounds`).
   - `src/main/java/com/alex/mycelialmind/hive/HyphalSiegeDirector.java`: caché `WeakHashMap<ServerLevel, Long2ObjectOpenHashMap>` (TTL `10t`), `feedNearbyStrandsFromTraffic` (reutilizando escaneo para `isNearHyphalVein`), `AMBUSH_COOLDOWN_TICKS = 900L`.

@@ -42,6 +42,7 @@ public final class HyphalVerletRope {
         double[] nodePushX = new double[0];
         double[] nodePushY = new double[0];
         double[] nodePushZ = new double[0];
+        double[] xpbdLambdas = new double[0];
         final double[] fluidOut = new double[6];
         final double[] colOut = new double[4];
 
@@ -59,6 +60,7 @@ public final class HyphalVerletRope {
                 nodePushX = new double[n];
                 nodePushY = new double[n];
                 nodePushZ = new double[n];
+                xpbdLambdas = new double[n];
             }
             for (int i = 0; i < n; i++) {
                 nodeHitSolid[i] = false;
@@ -551,10 +553,63 @@ public final class HyphalVerletRope {
             @Nullable SolverWorkspace workspace,
             float sporangialCharge,
             double maxSegmentStretch) {
+        return stepVerletAdvanced(
+                pos,
+                prevPos,
+                anchorA,
+                anchorB,
+                pinStart,
+                pinEnd,
+                restSegmentLen,
+                gravity,
+                damping,
+                bendingStiffness,
+                windAccel,
+                windPhase,
+                windAmplitude,
+                constraintIterations,
+                substeps,
+                stretchDamping,
+                surfaceCollider,
+                fluidSampler,
+                bolusPhase,
+                bolusStrength,
+                workspace,
+                sporangialCharge,
+                maxSegmentStretch,
+                0.0D);
+    }
+
+    public static StepOutcome stepVerletAdvanced(
+            Vec3[] pos,
+            Vec3[] prevPos,
+            Vec3 anchorA,
+            Vec3 anchorB,
+            boolean pinStart,
+            boolean pinEnd,
+            double restSegmentLen,
+            double gravity,
+            double damping,
+            double bendingStiffness,
+            @Nullable Vec3 windAccel,
+            double windPhase,
+            double windAmplitude,
+            int constraintIterations,
+            int substeps,
+            double stretchDamping,
+            @Nullable SurfaceCollider surfaceCollider,
+            @Nullable FluidSampler fluidSampler,
+            float bolusPhase,
+            float bolusStrength,
+            @Nullable SolverWorkspace workspace,
+            float sporangialCharge,
+            double maxSegmentStretch,
+            double xpbdCompliance) {
         int n = pos.length;
         if (n < MIN_NODE_COUNT || prevPos.length != n) {
             return new StepOutcome(false, false, false, 1.0D, 0, 0.0D, false);
         }
+        double safeCompliance = Double.isFinite(xpbdCompliance) ? Math.max(0.0D, Math.min(0.1D, xpbdCompliance)) : 0.0D;
         double safeSeg = Math.max(0.05D, restSegmentLen);
         double safeDamping = Math.max(0.0D, Math.min(0.999D, damping));
         double safeBend = Double.isFinite(bendingStiffness) ? Math.max(0.0D, Math.min(0.8D, bendingStiffness)) : 0.0D;
@@ -707,11 +762,22 @@ public final class HyphalVerletRope {
                 }
             }
 
+            double[] xpbdLambdas = ws.xpbdLambdas;
+            double alphaTilde = safeCompliance > 0.0D ? (safeCompliance / Math.max(1.0E-6D, dtSq)) : 0.0D;
+            if (safeCompliance > 0.0D) {
+                for (int i = 0; i < n - 1; i++) {
+                    xpbdLambdas[i] = 0.0D;
+                }
+            }
             for (int iter = 0; iter < subIters; iter++) {
                 pinEndpoints(px, py, pz, n, anchorA, anchorB, pinStart, pinEnd);
 
                 boolean reversePass = (iter & 1) == 1;
-                relaxSegmentPass(px, py, pz, invMass, n, safeSeg, reversePass, false);
+                if (safeCompliance > 0.0D) {
+                    solveXpbdSegmentPass(px, py, pz, invMass, xpbdLambdas, n, safeSeg, alphaTilde, reversePass);
+                } else {
+                    relaxSegmentPass(px, py, pz, invMass, n, safeSeg, reversePass, false);
+                }
 
                 if (safeBend > 1.0E-4D && n >= 3) {
                     for (int stepIdx = 0; stepIdx < n - 2; stepIdx++) {
@@ -1667,6 +1733,65 @@ public final class HyphalVerletRope {
             px[n - 1] = anchorB.x;
             py[n - 1] = anchorB.y;
             pz[n - 1] = anchorB.z;
+        }
+    }
+
+    /**
+     * Computes dynamic XPBD distance compliance modulated by morphology, turgor (higher turgor = tauter),
+     * and cauterization (stiffer/more brittle when cauterized).
+     */
+    public static double computeXpbdCompliance(
+            @Nullable HyphalMorphology morphology, float turgor, boolean cauterized) {
+        double base = (morphology != null ? morphology : HyphalMorphology.EXPLORATORY).xpbdCompliance();
+        double safeTurgor = Float.isFinite(turgor) ? Mth.clamp(turgor, 0.0F, 1.0F) : 0.5F;
+        double turgorScale = 1.35D - 0.65D * safeTurgor;
+        double result = base * turgorScale;
+        return cauterized ? result * 0.55D : result;
+    }
+
+    /**
+     * Solves one Gauss-Seidel XPBD distance constraint pass with Lagrange multiplier accumulation,
+     * providing timestep-independent stiffness parameterized by {@code alphaTilde = alpha / dt^2}.
+     */
+    public static void solveXpbdSegmentPass(
+            double[] px,
+            double[] py,
+            double[] pz,
+            double[] invMass,
+            double[] lambdas,
+            int n,
+            double restLen,
+            double alphaTilde,
+            boolean reverse) {
+        double safeAlpha = Double.isFinite(alphaTilde) ? Math.max(0.0D, alphaTilde) : 0.0D;
+        for (int stepIdx = 0; stepIdx < n - 1; stepIdx++) {
+            int i = reverse ? (n - 2 - stepIdx) : stepIdx;
+            int next = i + 1;
+            double w1 = invMass[i];
+            double w2 = invMass[next];
+            double wSum = w1 + w2;
+            if (wSum <= 0.0D) {
+                continue;
+            }
+            double dx = px[next] - px[i];
+            double dy = py[next] - py[i];
+            double dz = pz[next] - pz[i];
+            double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (dist < 1.0E-6D) {
+                continue;
+            }
+            double constraint = dist - restLen;
+            double dl = (-constraint - safeAlpha * lambdas[i]) / (wSum + safeAlpha);
+            lambdas[i] += dl;
+            double nx = dx / dist;
+            double ny = dy / dist;
+            double nz = dz / dist;
+            px[i] -= w1 * dl * nx;
+            py[i] -= w1 * dl * ny;
+            pz[i] -= w1 * dl * nz;
+            px[next] += w2 * dl * nx;
+            py[next] += w2 * dl * ny;
+            pz[next] += w2 * dl * nz;
         }
     }
 
