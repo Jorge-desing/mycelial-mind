@@ -55,3 +55,8 @@ Atajo directo vía `CodeMode`: `run_commands_dod(verify_suite="...")` (rápido p
 1. Si añadiste o modificaste nodos en `MycelialPermissions`, verifica las claves `permission.mycelialmind.*` en `en_us.json`/`es_es.json` y ejecuta `NeoForgeNativeIntegrationTest`.
 2. Ejecuta `run_gradle_task(["spotlessApply", "pmdMain", "pmdTest", "compileJava", "test"])`.
 3. Si añadiste un subcomando o suite `/mycelial verify`, pruébalo vía `rcon_command` / `run_rcon_verify_suite` en una sesión aislada y ciérrala con `stop_live_session(..., cleanup_dir=True)`.
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/minecraft-commands-scripting`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "minecraft-commands-scripting"})` (alias retrocompatible: `run_commands_dod`).

@@ -74,3 +74,8 @@ report = await call_tool("get_latest_junit_report", {})
   $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
   .\gradlew.bat spotlessApply pmdTest archTest test --console=plain --max-workers=1
   ```
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/minecraft-testing`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "minecraft-testing"})` (alias retrocompatible: `run_testing_dod`).

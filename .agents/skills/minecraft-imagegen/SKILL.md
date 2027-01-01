@@ -52,3 +52,8 @@ Todo arte generado para el mod debe reflejar su propuesta inédita (organismo mi
 - Sin marcas de agua, artefactos de texto ni elementos ajenos al universo de Mycelial Mind.
 - Mantiene la paleta oscura obsidiana/pizarra con acentos bioluminiscentes y *purifier-tech* coherentes con `DESIGN.md`.
 - Si es un concepto de textura, es plano, frontal y fácil de traducir a algoritmos en `scripts/texture_studio/`.
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/minecraft-imagegen`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "minecraft-imagegen"})` (alias retrocompatible: `run_imagegen_dod`).

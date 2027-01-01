@@ -376,7 +376,7 @@ def _extract_skill_description(skill_md: Path) -> str:
 @_s._tool(tags={"skills"})
 def list_skills(include_descriptions: bool = True) -> dict[str, Any]:
     """List all workspace Open Agent Skills under .agents/skills/ with references, descriptions, and CodeMode tools."""
-    from scripts.agy_skill_router import get_skill_codemode_tools
+    from scripts.agy_skill_router import LEGACY_SKILL_DOD_TOOLS, get_skill_codemode_tools
 
     skills_dir = _s.REPO_ROOT / ".agents" / "skills"
     if not skills_dir.is_dir():
@@ -393,6 +393,11 @@ def list_skills(include_descriptions: bool = True) -> dict[str, Any]:
             "name": folder.name,
             "has_skill_md": skill_md.is_file(),
             "references": refs,
+            "reference_docs": refs,
+            "resource_uri": f"mycelial://skills/{folder.name}",
+            "dod_supported": True,
+            "dod_tool": "run_skill_dod",
+            "legacy_dod_tool": LEGACY_SKILL_DOD_TOOLS.get(folder.name),
             "codemode_tools": get_skill_codemode_tools(folder.name),
         }
         if include_descriptions:
@@ -421,6 +426,8 @@ def route_skills(
             "path": entry["path"],
             "matched_by": entry["matched_by"],
             "score": entry["score"],
+            "resource_uri": f"mycelial://skills/{entry['name']}",
+            "dod_tool": "run_skill_dod",
             "description": _extract_skill_description(folder / "SKILL.md"),
         }
         if include_references:
@@ -743,7 +750,7 @@ async def run_skill_dod(
 @_s._tool(tags={"skills"})
 def get_skill_guide(skill_name: str, doc: str = "SKILL.md") -> dict[str, Any]:
     """Read any workspace skill's SKILL.md or reference markdown (e.g. 'mycelial-codemode', 'mycelial-ai-hive', 'neoforge-gametest')."""
-    from scripts.agy_skill_router import get_skill_codemode_tools
+    from scripts.agy_skill_router import LEGACY_SKILL_DOD_TOOLS, get_skill_codemode_tools
 
     skills_root = (_s.REPO_ROOT / ".agents" / "skills").resolve()
     target = (skills_root / skill_name / doc).resolve()
@@ -751,12 +758,22 @@ def get_skill_guide(skill_name: str, doc: str = "SKILL.md") -> dict[str, Any]:
         raise ValueError(f"Path escapes .agents/skills: {skill_name}/{doc}")
     if not target.is_file():
         return {"ok": False, "skill": skill_name, "doc": doc, "error": "Skill document not found"}
+    folder = skills_root / skill_name
+    refs = (
+        [r.relative_to(folder).as_posix() for r in sorted((folder / "references").rglob("*.md"))]
+        if (folder / "references").is_dir()
+        else []
+    )
     return {
         "ok": True,
         "skill": skill_name,
         "doc": doc,
         "path": target.relative_to(_s.REPO_ROOT).as_posix(),
         "resource_uri": f"mycelial://skills/{skill_name}",
+        "dod_supported": True,
+        "dod_tool": "run_skill_dod",
+        "legacy_dod_tool": LEGACY_SKILL_DOD_TOOLS.get(skill_name),
+        "reference_docs": refs,
         "codemode_tools": get_skill_codemode_tools(skill_name),
         "dod_example": f'await call_tool("run_skill_dod", {{"skill_name": "{skill_name}", "dry_run": False}})',
         "content": target.read_text(encoding="utf-8", errors="replace"),

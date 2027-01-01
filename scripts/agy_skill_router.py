@@ -279,7 +279,13 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(mente\s+colmena|hive\s*mind|dialecto(s)?|simulaci[oó]n\s+ia|mutaci[oó]n\s+t[aá]ctica)\b",
         )),
         priority=9,
-        codemode_tools=("get_hive_ai_overview", "get_live_hive_status", "get_live_colony_status"),
+        codemode_tools=(
+            "get_hive_ai_overview",
+            "get_live_hive_status",
+            "get_live_colony_status",
+            "get_live_mind_status",
+            "get_live_epigenetics_status",
+        ),
         path_prefixes=("src/main/java/com/alex/mycelialmind/hive/", "src/main/java/com/alex/mycelialmind/colony/"),
     ),
     SkillRule(
@@ -360,10 +366,28 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(modded_entity|java_block|texture_set\.json|snowstorm)\b",
         )),
         priority=10,
-        codemode_tools=("audit_mod_assets", "get_uv_manifest", "run_model_studio", "run_texture_studio"),
+        codemode_tools=(
+            "get_blockbench_status",
+            "open_blockbench_model",
+            "validate_blockbench_model",
+            "export_blockbench_java_block",
+            "capture_blockbench_screenshot",
+            "audit_mod_assets",
+            "get_uv_manifest",
+            "run_model_studio",
+            "run_texture_studio",
+        ),
         path_prefixes=(".mcp.json", ".agents/skills/blockbench-mcp/"),
     ),
 )
+
+LEGACY_SKILL_DOD_TOOLS: dict[str, str] = {
+    "neoforge-modding": "run_modding_dod",
+    "minecraft-world-generation": "run_worldgen_dod",
+    "minecraft-testing": "run_testing_dod",
+    "minecraft-commands-scripting": "run_commands_dod",
+    "minecraft-imagegen": "run_imagegen_dod",
+}
 
 _RULES_BY_NAME: dict[str, SkillRule] = {rule.name: rule for rule in SKILL_RULES}
 

@@ -130,4 +130,4 @@ return {"status": status.get("threat_pct"), "verify_ok": verify.get("ok"), "stop
 ## CodeMode (Ejecución Rápida `16/16`)
 
 - **Despachador universal:** `await call_tool("run_skill_dod", {"skill_name": "<skill>", "dry_run": False})` cubre las `16/16` skills del workspace.
-- **Recursos MCP:** `mycelial://skills`, `mycelial://skills/{skill_name}`, `mycelial://skills/{skill_name}/{document*}`.
+- **Recursos MCP:** `mycelial://skills/mycelial-codemode`, `mycelial://skills`, `mycelial://skills/{skill_name}`, `mycelial://skills/{skill_name}/{document*}`.
