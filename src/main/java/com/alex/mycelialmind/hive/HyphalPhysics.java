@@ -33,6 +33,7 @@ public final class HyphalPhysics {
     public static final int DEFAULT_MAX_TRAIL_POINTS_PER_CHUNK = 64;
     public static final int MAX_TRAVERSAL_ENTRIES_PER_CHUNK = 256;
     public static final int MAX_SUPERCOVER_STEPS = 16;
+    public static final int MAX_STRANDS_PER_CHUNK = 8;
 
     // Entity organic drag/boost constants
     public static final float MYCELIAL_MOB_SPEED_BOOST = 1.10F;
@@ -53,7 +54,8 @@ public final class HyphalPhysics {
     public static final float SPORANGIAL_HARVEST_THRESHOLD = 0.70F;
     public static final float SPORANGIAL_MATURATION_STEP = 0.01F;
     public static final double TENDON_WHIPLASH_RADIUS = 1.8D;
-    public static final float TENDON_WHIPLASH_DAMAGE = 2.0F;
+    public static final float TENDON_WHIPLASH_DAMAGE = 3.0F;
+    public static final float CHITIN_BOOTS_RESIDUAL_DRAG = 0.50F;
 
     // Diagonal connection bitmask (horizontal plane: X/Z)
     public static final byte DIAG_NE = 1 << 0; // +X, -Z
@@ -291,7 +293,7 @@ public final class HyphalPhysics {
     /**
      * Computes horizontal movement multiplier when an entity steps through a Hyphal Vein.
      * Mycelial mobs receive a 1.10x surge; non-mycelial entities are slowed on dense (STRENGTH 2-3)
-     * veins amplified by turgor, with 75% penalty mitigation for Chitin Boots or crouching.
+     * veins amplified by turgor, with 50% penalty mitigation for Chitin Boots or crouching.
      */
     public static float computeEntityDragFactor(
             int strength, float turgor, boolean isMycelialMob, boolean wearingChitinBoots, boolean isCrouching) {
@@ -305,7 +307,7 @@ public final class HyphalPhysics {
         float baseDrag = strength >= 3 ? 0.72F : 0.84F;
         float drag = Math.max(0.50F, baseDrag - 0.06F * safeTurgor);
         if (wearingChitinBoots || isCrouching) {
-            drag = 1.0F - (1.0F - drag) * 0.25F;
+            drag = 1.0F - (1.0F - drag) * CHITIN_BOOTS_RESIDUAL_DRAG;
         }
         return drag;
     }
@@ -681,7 +683,7 @@ public final class HyphalPhysics {
                 safeMorph == HyphalMorphology.TENDON ? safeMorph.bareDragBase() : (strength >= 3 ? 0.72F : 0.84F);
         float drag = Math.max(0.48F, baseDrag - 0.06F * safeTurgor);
         if (wearingChitinBoots || isCrouching) {
-            drag = 1.0F - (1.0F - drag) * 0.25F;
+            drag = 1.0F - (1.0F - drag) * CHITIN_BOOTS_RESIDUAL_DRAG;
         }
         return drag;
     }

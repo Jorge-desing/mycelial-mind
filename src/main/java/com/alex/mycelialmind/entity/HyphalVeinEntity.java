@@ -1425,11 +1425,11 @@ public class HyphalVeinEntity extends Entity {
         } else if (sporangialCharge > 0.0F) {
             setSporangialCharge(0.0F);
         }
-        if (tickCount % 10 == 0) {
+        if ((tickCount + getId()) % 10 == 0) {
             tickExploratorySensoryAntenna(serverLevel);
         }
-        // Periodic turgor, cauterization & morphology recalculation (every 20 ticks)
-        if (tickCount % 20 == 0) {
+        // Periodic turgor, cauterization & morphology recalculation (every 20 ticks, staggered per entity)
+        if ((tickCount + getId()) % 20 == 0) {
             recomputeTurgor(serverLevel);
             checkThermalAndPhotophobicCauterization(serverLevel);
             refreshMorphology(serverLevel, !isSymbioticGraft() && !isAnastomosed());
@@ -1614,7 +1614,7 @@ public class HyphalVeinEntity extends Entity {
                 entityData.set(DATA_SPORANGIAL_CHARGE, next);
             }
         }
-        if (tickCount % 10 != 0
+        if ((tickCount + getId()) % 10 != 0
                 || !HyphalPhysics.canBurstSporangialCloud(
                         getMorphology(), hasRoot(), isCauterized(), sporangialCharge)) {
             return;

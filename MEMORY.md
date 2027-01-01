@@ -562,3 +562,12 @@
   - Sin hallazgos accionables en copy ni comentarios (`0` em-dashes `R-02`, `0` bloques de 4+ comentarios consecutivos en UI; `unlock`/`seamless` y `Math.sin` en `BioScannerCodexScreen.java:1371` confirmados como terminología técnica/geometría estática).
 - **Archivos / Símbolos:** `src/main/java/com/alex/mycelialmind/client/screen/CodexPageWidgetRenderer.java` (`renderEntityWidget`).
 - **Verificación / Skills / Estado:** `spotlessApply compileJava` (`BUILD SUCCESSFUL`), `deslop_check.py --base origin/main --strict` (`0` hallazgos). Skills revisadas (`antislop`, `antislop-ui`, `antislop-copywriting`, `antislop-code`, `antislop-human`): sin cambios requeridos. Listo para PR, CI y merge a `main`.
+
+## [2027-01-01 13:15] - Optimizacion y balance punitivo/tactico de hifas
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Balance punitivo/tactico: `ARTERIAL.bareDragBase` `0.80F -> 0.74F`, `TENDON.bareDragBase` `0.64F -> 0.56F`, `TENDON_WHIPLASH_DAMAGE` `2.0F -> 3.0F`, `CHITIN_BOOTS_RESIDUAL_DRAG = 0.50F` (mitigacion de Botas de Quitina `75% -> 50%`) y `AMBUSH_COOLDOWN_TICKS` `1200L -> 900L` (45s).
+  - Centralizado `HyphalPhysics.MAX_STRANDS_PER_CHUNK = 8` eliminando duplicados en `HyphalSiegeDirector` y `HyphalVascularNetwork`.
+  - Rendimiento servidor y render: cache `WeakHashMap<ServerLevel, Long2ObjectOpenHashMap>` (TTL `10t`, invalidacion al brotar) en `HyphalSiegeDirector.getChunkHyphalStrands` con limpieza en `onLevelUnload`/`clearPlayerRouteCaches`, ticks periodicos escalonados por `(tickCount + getId())` en `HyphalVeinEntity` y constantes `UNIT_X/UNIT_Y/UNIT_Z` zero-GC en `HyphalVeinRenderer`.
+- **Archivos / Símbolos:** `HyphalPhysics.java`, `HyphalMorphology.java`, `HyphalAdaptiveArchitectureEngine.java`, `HyphalVascularNetwork.java`, `HyphalSiegeDirector.java`, `HyphalVeinEntity.java`, `HyphalVeinRenderer.java`, `HyphalPhysicsTest.java`, `HiveProgressionAndTelemetryUnitTest.java`, `.agents/skills/mycelial-ai-hive/references/world-ecosystems-and-integration.md`.
+- **Verificación / Skills / Estado:** Local: `spotlessApply`, `pmdTest`, `HyphalPhysicsTest` (`44/44`), `HiveProgressionAndTelemetryUnitTest`, `@GameTest` aislados `hyphal_diagonal_trail` y `hyphal_route_ambush`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-ai-hive/references/world-ecosystems-and-integration.md`.

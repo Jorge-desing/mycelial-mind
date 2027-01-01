@@ -30,7 +30,6 @@ import net.minecraft.world.phys.Vec3;
 public final class HyphalVascularNetwork {
     private static final double ANASTOMOSIS_LINK_RADIUS = 1.55D;
     private static final double ANASTOMOSIS_LINK_RADIUS_SQ = ANASTOMOSIS_LINK_RADIUS * ANASTOMOSIS_LINK_RADIUS;
-    private static final int MAX_STRANDS_PER_CHUNK = 8;
 
     private HyphalVascularNetwork() {}
 
@@ -302,7 +301,7 @@ public final class HyphalVascularNetwork {
         BlockPos origin = parent.getTipAnchor();
         ChunkPos cp = new ChunkPos(origin);
         List<HyphalVeinEntity> chunkStrands = HyphalSiegeDirector.getChunkHyphalStrands(level, cp);
-        if (chunkStrands.size() >= MAX_STRANDS_PER_CHUNK) {
+        if (chunkStrands.size() >= HyphalPhysics.MAX_STRANDS_PER_CHUNK) {
             return false;
         }
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);

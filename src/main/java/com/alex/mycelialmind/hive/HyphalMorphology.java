@@ -8,8 +8,8 @@ import java.util.List;
  */
 public enum HyphalMorphology {
     EXPLORATORY(0, "exploratory", 0.75F, 1.45D, 0.78F, 1.08F, 0.90F),
-    ARTERIAL(1, "arterial", 1.00F, 1.75D, 1.22F, 1.18F, 0.80F),
-    TENDON(2, "tendon", 1.35F, 2.05D, 1.08F, 1.12F, 0.64F),
+    ARTERIAL(1, "arterial", 1.00F, 1.75D, 1.22F, 1.18F, 0.74F),
+    TENDON(2, "tendon", 1.35F, 2.05D, 1.08F, 1.12F, 0.56F),
     SPORANGIAL(3, "sporangial", 1.15F, 1.55D, 1.12F, 1.10F, 0.86F);
 
     public static final List<HyphalMorphology> VALUES = List.of(values());

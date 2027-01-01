@@ -293,9 +293,11 @@ public final class HyphalSiegeDirector {
 
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ServerLevel serverLevel
-                && serverLevel.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
-            clearPlayerRouteCaches();
+        if (event.getLevel() instanceof ServerLevel serverLevel) {
+            CHUNK_STRAND_CACHE.remove(serverLevel);
+            if (serverLevel.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
+                clearPlayerRouteCaches();
+            }
         }
     }
 
@@ -321,6 +323,7 @@ public final class HyphalSiegeDirector {
         LAST_ROUTE_SAMPLE_TICK.clear();
         LAST_PLAYER_CHUNK.clear();
         LAST_PLAYER_GROUND_BLOCK.clear();
+        CHUNK_STRAND_CACHE.clear();
     }
 
     public static double recordPlayerRouteFootstep(ServerLevel level, Player player) {
@@ -402,9 +405,37 @@ public final class HyphalSiegeDirector {
 
     public record VeinPlacement(BlockPos veinPos, byte faceBit, BlockPos supportPos) {}
 
-    private static final int MAX_STRANDS_PER_CHUNK = 8;
+    private static final long CHUNK_STRAND_CACHE_TTL_TICKS = 10L;
+
+    private record CachedChunkStrands(long gameTime, List<HyphalVeinEntity> strands) {}
+
+    private static final Map<ServerLevel, Map<Long, CachedChunkStrands>> CHUNK_STRAND_CACHE =
+            new java.util.WeakHashMap<>();
+
+    public static void invalidateChunkStrandCache(ServerLevel level, ChunkPos chunkPos) {
+        Map<Long, CachedChunkStrands> perLevel = CHUNK_STRAND_CACHE.get(level);
+        if (perLevel != null) {
+            perLevel.remove(chunkPos.toLong());
+        }
+    }
 
     public static List<HyphalVeinEntity> getChunkHyphalStrands(ServerLevel level, ChunkPos chunkPos) {
+        long now = level.getGameTime();
+        long key = chunkPos.toLong();
+        Map<Long, CachedChunkStrands> perLevel = CHUNK_STRAND_CACHE.computeIfAbsent(
+                level, unused -> new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>());
+        CachedChunkStrands cached = perLevel.get(key);
+        if (cached != null
+                && (now - cached.gameTime()) >= 0L
+                && (now - cached.gameTime()) < CHUNK_STRAND_CACHE_TTL_TICKS) {
+            List<HyphalVeinEntity> live = new ArrayList<>(cached.strands().size());
+            for (HyphalVeinEntity strand : cached.strands()) {
+                if (!strand.isRemoved()) {
+                    live.add(strand);
+                }
+            }
+            return live;
+        }
         AABB chunkBox = new AABB(
                 chunkPos.getMinBlockX() - 1,
                 level.getMinBuildHeight(),
@@ -412,7 +443,9 @@ public final class HyphalSiegeDirector {
                 chunkPos.getMaxBlockX() + 2,
                 level.getMaxBuildHeight(),
                 chunkPos.getMaxBlockZ() + 2);
-        return level.getEntitiesOfClass(HyphalVeinEntity.class, chunkBox);
+        List<HyphalVeinEntity> found = level.getEntitiesOfClass(HyphalVeinEntity.class, chunkBox);
+        perLevel.put(key, new CachedChunkStrands(now, new ArrayList<>(found)));
+        return found;
     }
 
     public static boolean trySproutExploratoryEdaphicVein(
@@ -426,7 +459,7 @@ public final class HyphalSiegeDirector {
         }
         ChunkPos chunkPos = new ChunkPos(airAnchorPos);
         List<HyphalVeinEntity> existingStrands = new ArrayList<>(getChunkHyphalStrands(level, chunkPos));
-        if (existingStrands.size() >= MAX_STRANDS_PER_CHUNK) {
+        if (existingStrands.size() >= HyphalPhysics.MAX_STRANDS_PER_CHUNK) {
             return false;
         }
         for (HyphalVeinEntity strand : existingStrands) {
@@ -451,6 +484,7 @@ public final class HyphalSiegeDirector {
         strand.setLastFedTick(level.getGameTime());
         strand.recomputeTurgor(level);
         level.addFreshEntity(strand);
+        invalidateChunkStrandCache(level, chunkPos);
         HiveMindSavedData.get(level).registerHyphalVein(airAnchorPos);
         return true;
     }
@@ -486,7 +520,7 @@ public final class HyphalSiegeDirector {
                     level, hive, tracker, orderedTrail, existingStrands, entry.getKey(), count, density)) {
                 placed++;
             }
-            if (existingStrands.size() >= MAX_STRANDS_PER_CHUNK) {
+            if (existingStrands.size() >= HyphalPhysics.MAX_STRANDS_PER_CHUNK) {
                 break;
             }
         }
@@ -539,7 +573,7 @@ public final class HyphalSiegeDirector {
             hive.registerHyphalVein(veinPos);
             return false;
         }
-        if (existingStrands.size() >= MAX_STRANDS_PER_CHUNK
+        if (existingStrands.size() >= HyphalPhysics.MAX_STRANDS_PER_CHUNK
                 || !canSproutVeinOver(level, supportPos, level.getBlockState(supportPos))
                 || !canPlaceVeinOverlayAt(level.getBlockState(veinPos))
                 || (!HyphalVascularNetwork.isPrimaryRootSource(level, hive, supportPos, true, false)
@@ -609,6 +643,7 @@ public final class HyphalSiegeDirector {
         strand.setLastFedTick(level.getGameTime());
         strand.recomputeTurgor(level);
         level.addFreshEntity(strand);
+        invalidateChunkStrandCache(level, new ChunkPos(veinPos));
         existingStrands.add(strand);
         hive.registerHyphalVein(veinPos);
     }

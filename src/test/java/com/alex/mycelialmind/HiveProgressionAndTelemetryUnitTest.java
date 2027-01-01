@@ -1343,17 +1343,17 @@ class HiveProgressionAndTelemetryUnitTest {
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(Double.NaN, false));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(55.0, true));
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                75.0, true, false, 1200L));
+                75.0, true, false, 900L));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                74.99, true, false, 1200L));
+                74.99, true, false, 900L));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                Double.NaN, true, false, 1200L));
+                Double.NaN, true, false, 900L));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                75.0, false, false, 1200L));
+                75.0, false, false, 900L));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                75.0, true, true, 1200L));
+                75.0, true, true, 900L));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                75.0, true, false, 1199L));
+                75.0, true, false, 899L));
 
         assertEquals(
                 22.5,

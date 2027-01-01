@@ -37,6 +37,9 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
     private static final float[] HEX_SIN = new float[6];
     private static final float[] QUAD_COS = new float[4];
     private static final float[] QUAD_SIN = new float[4];
+    private static final Vec3 UNIT_X = new Vec3(1.0D, 0.0D, 0.0D);
+    private static final Vec3 UNIT_Y = new Vec3(0.0D, 1.0D, 0.0D);
+    private static final Vec3 UNIT_Z = new Vec3(0.0D, 0.0D, 1.0D);
     private static final ThreadLocal<RenderScratch> RENDER_SCRATCH = ThreadLocal.withInitial(RenderScratch::new);
 
     private static final class RenderScratch {
@@ -155,8 +158,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
         int[] nodeA = scratch.nodeA;
         int[] nodeLight = scratch.nodeLight;
         float[] nodeEmissive = scratch.nodeEmissive;
-        Vec3 prevTangent = new Vec3(1.0D, 0.0D, 0.0D);
-        Vec3 prevBaseA = new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 prevTangent = UNIT_X;
+        Vec3 prevBaseA = UNIT_Y;
 
         for (int i = 0; i < n; i++) {
             Vec3 tan;
@@ -176,10 +179,10 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
 
             Vec3 sA;
             if (i == 0) {
-                Vec3 refUp = Math.abs(tan.y) > 0.92D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+                Vec3 refUp = Math.abs(tan.y) > 0.92D ? UNIT_X : UNIT_Y;
                 sA = tan.cross(refUp);
                 if (sA.lengthSqr() < 1.0E-6D) {
-                    sA = tan.cross(new Vec3(0.0D, 0.0D, 1.0D));
+                    sA = tan.cross(UNIT_Z);
                 }
                 sA = sA.normalize();
             } else {
@@ -187,7 +190,7 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                 if (proj.lengthSqr() > 1.0E-6D) {
                     sA = proj.normalize();
                 } else {
-                    Vec3 refUp = Math.abs(tan.y) > 0.92D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+                    Vec3 refUp = Math.abs(tan.y) > 0.92D ? UNIT_X : UNIT_Y;
                     sA = tan.cross(refUp).normalize();
                 }
             }

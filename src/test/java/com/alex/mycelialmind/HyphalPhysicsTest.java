@@ -80,7 +80,8 @@ class HyphalPhysicsTest {
         float denseSneak = HyphalPhysics.computeEntityDragFactor(3, 0.80F, false, false, true);
 
         assertTrue(denseBare < 0.75F, "Dense turgid vein should significantly slow unarmored non-mycelial entities");
-        assertTrue(denseBoots > denseBare && denseBoots < 1.0F, "Chitin boots should mitigate 75% of drag");
+        assertTrue(denseBoots > denseBare && denseBoots < 1.0F, "Chitin boots should mitigate 50% of drag");
+        assertEquals(1.0F - (1.0F - denseBare) * 0.50F, denseBoots, 1.0E-4F);
         assertEquals(denseBoots, denseSneak, 1.0E-4F);
     }
 
@@ -602,7 +603,11 @@ class HyphalPhysicsTest {
 
         assertEquals(1.10F, symAlly, 1.0E-4F);
         assertEquals(1.00F, symPlayer, 1.0E-4F);
-        assertTrue(bareTendon < 0.65F, "Hostile tendon must strongly slow unarmored non-mycelial intruders");
+        assertTrue(bareTendon < 0.60F, "Hostile tendon must strongly slow unarmored non-mycelial intruders");
+        assertEquals(3.0F, HyphalPhysics.TENDON_WHIPLASH_DAMAGE, 1.0E-4F);
+        assertEquals(8, HyphalPhysics.MAX_STRANDS_PER_CHUNK);
+        assertEquals(0.74F, HyphalMorphology.ARTERIAL.bareDragBase(), 1.0E-4F);
+        assertEquals(0.56F, HyphalMorphology.TENDON.bareDragBase(), 1.0E-4F);
     }
 
     @Test
@@ -865,7 +870,7 @@ class HyphalPhysicsTest {
     @Test
     void tendonWhiplashDamageAndSporangialSacRadiusScaleDeterministically() {
         assertEquals(
-                2.0F, HyphalPhysics.computeTendonWhiplashDamage(HyphalMorphology.TENDON, false, false, 2.10D), 1.0E-5F);
+                3.0F, HyphalPhysics.computeTendonWhiplashDamage(HyphalMorphology.TENDON, false, false, 2.10D), 1.0E-5F);
         assertEquals(
                 0.0F, HyphalPhysics.computeTendonWhiplashDamage(HyphalMorphology.TENDON, true, false, 2.10D), 1.0E-5F);
         assertEquals(
