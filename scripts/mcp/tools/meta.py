@@ -695,6 +695,10 @@ async def run_skill_dod(
             ("hive_ai_overview", lambda: _s.get_hive_ai_overview()),
             ("deslop", lambda: run_deslop_check(base_ref="origin/main")),
         ],
+        "mycelial-hyphal-physics": [
+            ("deslop", lambda: run_deslop_check(base_ref="origin/main")),
+            ("validate_skills", lambda: _s.validate_skills()),
+        ],
         "neoforge-gametest": [
             ("gametests", lambda: _s.list_gametests()),
             *(
