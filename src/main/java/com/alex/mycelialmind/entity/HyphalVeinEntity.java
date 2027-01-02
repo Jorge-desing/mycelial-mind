@@ -142,6 +142,7 @@ public class HyphalVeinEntity extends Entity {
     private static final String TAG_CAUTERIZE_PURGE_INFUSIONS = "CauterizePurgeInfusions";
     private static final String TAG_SPORANGIAL_CHARGE = "SporangialCharge";
     private static final String TAG_LAST_FED_TICK = "LastFedTick";
+    private static final String TAG_WORK_HARDENING = "WorkHardening";
 
     public static final double PICK_TOLERANCE = 0.45D;
     public static final int DIALECT_STRAND_IMMUNITY_TICKS = 200;
@@ -173,6 +174,11 @@ public class HyphalVeinEntity extends Entity {
     private double cachedWindAmplitude = 0.0020D;
     private Vec3 cachedTropicDir = Vec3.ZERO;
     private float twistVelocity = 0.0F;
+    private float workHardening = 0.0F;
+
+    public float getWorkHardening() {
+        return workHardening;
+    }
 
     public float getTwistAngle() {
         return entityData.get(DATA_TWIST_ANGLE);
@@ -1046,6 +1052,8 @@ public class HyphalVeinEntity extends Entity {
             this.lastMaxStrainSegment = outcome.maxStrainSegmentIndex();
             this.lastKineticEnergy = outcome.kineticEnergy();
             if (!level().isClientSide()) {
+                this.workHardening = HyphalVerletRope.stepWorkHardening(
+                        this.workHardening, outcome.maxSegmentStrain(), isCauterized(), outcome.inHazardFluid());
                 float curTwist = getTwistAngle();
                 var nextTwist = HyphalVerletRope.stepCosseratTwist(
                         curTwist,
@@ -1226,7 +1234,8 @@ public class HyphalVeinEntity extends Entity {
                 substeps,
                 getEffectiveBolusPhase(0.0F),
                 getBolusStrength(),
-                sacCharge);
+                sacCharge,
+                this.workHardening);
         return HyphalVerletRope.stepVerletV5(
                 verletPos,
                 verletPrevPos,
@@ -2602,6 +2611,7 @@ public class HyphalVeinEntity extends Entity {
             setSporangialCharge(tag.getFloat(TAG_SPORANGIAL_CHARGE));
         }
         this.lastFedTick = tag.contains(TAG_LAST_FED_TICK) ? Math.max(0L, tag.getLong(TAG_LAST_FED_TICK)) : -1L;
+        this.workHardening = tag.contains(TAG_WORK_HARDENING) ? clamp01(tag.getFloat(TAG_WORK_HARDENING)) : 0.0F;
     }
 
     @Override
@@ -2631,6 +2641,9 @@ public class HyphalVeinEntity extends Entity {
         tag.putFloat(TAG_SPORANGIAL_CHARGE, sporangialCharge);
         if (lastFedTick >= 0L) {
             tag.putLong(TAG_LAST_FED_TICK, lastFedTick);
+        }
+        if (workHardening > 1.0E-4F) {
+            tag.putFloat(TAG_WORK_HARDENING, workHardening);
         }
     }
 

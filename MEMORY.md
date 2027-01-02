@@ -749,3 +749,13 @@
   - Auditoria profunda `antislop-code`: se verificaron `0` narration comments, `0` empty labels y `0` bloques de 4+ lineas, y se limpiaron los `8` banners decorativos restantes en `ModParticles.java` (4), `scripts/mcp/server.py` (2) y `scripts/texture_studio/icon_language.py` (2).
 - **Archivos / Símbolos:** `MycelialUiPalette.java`, `CodexBookScreenLogicTest.java`, `ModParticles.java`, `scripts/mcp/server.py`, `scripts/texture_studio/icon_language.py`.
 - **Verificación / Skills / Estado:** `spotlessApply test --tests CodexBookScreenLogicTest` y `py_compile` + `codemode_sync --check --strict` en ejecucion/OK. Skills revisadas: `antislop-human`, `antislop-code` vigentes. Pendiente commit, push y CI.
+
+## [2027-01-02 04:33] — Fatiga viscoelástica y endurecimiento adaptativo (strain-hardening / brittle creep)
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - `hyphal_physics_lab.py`: prototipada y validada `simulate_viscoelastic_hardening_and_creep()` (`peak_hardening=0.48`, `relaxed_hardening=0.33`, `cauterized_hardening=0.0`, `hardened_compliance_ratio=0.832`, `creep_compliance_ratio=1.45`, `all_stable=true`).
+  - `HyphalVerletRope.java`: añadidos `MAX_WORK_HARDENING = 1.0F`, `stepWorkHardening(...)`, `computeHardenedXpbdCompliance(...)` (`-35%` compliance bajo carga, `+45%` *brittle creep* si está cauterizada), `computeHardenedXpbdBendingCompliance(...)` y sobrecarga 15-arg `VerletV5StepParams.forMorphology(..., workHardening)` preservando la de 14-arg.
+  - `HyphalVeinEntity.java`: campo `workHardening`, getter `getWorkHardening()`, actualización en `tick()` servidor, paso a `VerletV5StepParams.forMorphology` y persistencia NBT `"WorkHardening"`.
+  - `HyphalPhysicsTest.java`: añadida prueba `viscoelasticWorkHardeningStiffensUnderLoadRelaxesAtRestAndCreepsWhenCauterized`.
+- **Archivos / Símbolos:** `hyphal_physics_lab.py`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`, `mycelial-hyphal-physics/SKILL.md`, 4 archivos sincronizados por `codemode_sync.py --sync` (`397 -> 398` JUnit).
+- **Verificación / Skills / Estado:** `hyphal_physics_lab.py` (`all_stable: true`), `validate_agent_skills.py` (`24` skills, `118` links); esperando resultado de Gradle. Skill actualizada: `mycelial-hyphal-physics`.

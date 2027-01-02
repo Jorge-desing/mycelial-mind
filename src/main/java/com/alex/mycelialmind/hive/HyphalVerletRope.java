@@ -31,6 +31,7 @@ public final class HyphalVerletRope {
     public static final double EXPLORATORY_TROPIC_CURL_STRENGTH = 0.018D;
     public static final float MAX_COSSERAT_TWIST_RAD = 2.4F;
     public static final double MAX_TWIST_SEVER_RECOIL_BONUS = 0.35D;
+    public static final float MAX_WORK_HARDENING = 1.0F;
 
     public record TwistState(float angle, float velocity) {}
 
@@ -680,6 +681,40 @@ public final class HyphalVerletRope {
                 float bolusPhase,
                 float bolusStrength,
                 float sporangialCharge) {
+            return forMorphology(
+                    morphology,
+                    turgor,
+                    cauterized,
+                    anchorA,
+                    anchorB,
+                    pinStart,
+                    pinEnd,
+                    restSegmentLen,
+                    windPhase,
+                    baseWindAmplitude,
+                    substeps,
+                    bolusPhase,
+                    bolusStrength,
+                    sporangialCharge,
+                    0.0F);
+        }
+
+        public static VerletV5StepParams forMorphology(
+                @Nullable HyphalMorphology morphology,
+                float turgor,
+                boolean cauterized,
+                Vec3 anchorA,
+                Vec3 anchorB,
+                boolean pinStart,
+                boolean pinEnd,
+                double restSegmentLen,
+                double windPhase,
+                double baseWindAmplitude,
+                int substeps,
+                float bolusPhase,
+                float bolusStrength,
+                float sporangialCharge,
+                float workHardening) {
             HyphalMorphology safe = morphology != null ? morphology : HyphalMorphology.EXPLORATORY;
             return new VerletV5StepParams(
                     anchorA,
@@ -700,8 +735,8 @@ public final class HyphalVerletRope {
                     bolusStrength,
                     sporangialCharge,
                     DEFAULT_MAX_SEGMENT_STRETCH,
-                    computeXpbdCompliance(safe, turgor, cauterized),
-                    computeXpbdBendingCompliance(safe, turgor, cauterized));
+                    computeHardenedXpbdCompliance(safe, turgor, cauterized, workHardening),
+                    computeHardenedXpbdBendingCompliance(safe, turgor, cauterized, workHardening));
         }
     }
 
@@ -1836,6 +1871,41 @@ public final class HyphalVerletRope {
         }
         float safeTime = Float.isFinite(timeTicks) ? timeTicks : 0.0F;
         return 1.0F + (0.04F + 0.08F * c) * (0.5F + 0.5F * Mth.sin(safeTime * 0.14F));
+    }
+
+    /** Updates local viscoelastic work-hardening memory from strain, rest, or cauterization/hazard loss. */
+    public static float stepWorkHardening(float current, double maxStrain, boolean cauterized, boolean inHazardFluid) {
+        float cur = Float.isFinite(current) ? Mth.clamp(current, 0.0F, MAX_WORK_HARDENING) : 0.0F;
+        if (cauterized || inHazardFluid) {
+            return Math.max(0.0F, cur - 0.045F);
+        }
+        if (Double.isFinite(maxStrain) && maxStrain > 1.08D) {
+            float gain = (float) Math.min(0.035D, (maxStrain - 1.08D) * 0.12D);
+            return Mth.clamp(cur + gain, 0.0F, MAX_WORK_HARDENING);
+        }
+        return Math.max(0.0F, cur - 0.0025F);
+    }
+
+    /** Effective XPBD distance compliance with strain-hardening stiffening or cauterized brittle creep. */
+    public static double computeHardenedXpbdCompliance(
+            @Nullable HyphalMorphology morphology, float turgor, boolean cauterized, float workHardening) {
+        double base = computeXpbdCompliance(morphology, turgor, cauterized);
+        if (cauterized) {
+            return Math.min(0.1D, base * 1.45D);
+        }
+        float h = Float.isFinite(workHardening) ? Mth.clamp(workHardening, 0.0F, MAX_WORK_HARDENING) : 0.0F;
+        return base * (1.0D - 0.35D * h);
+    }
+
+    /** Effective XPBD bending compliance with strain-hardening stiffening or cauterized brittle creep. */
+    public static double computeHardenedXpbdBendingCompliance(
+            @Nullable HyphalMorphology morphology, float turgor, boolean cauterized, float workHardening) {
+        double base = computeXpbdBendingCompliance(morphology, turgor, cauterized);
+        if (cauterized) {
+            return Math.min(1.0D, base * 1.45D);
+        }
+        float h = Float.isFinite(workHardening) ? Mth.clamp(workHardening, 0.0F, MAX_WORK_HARDENING) : 0.0F;
+        return base * (1.0D - 0.35D * h);
     }
 
     /** Gravity load factor modulated by SPORANGIAL breathing phase for solver coupling. */

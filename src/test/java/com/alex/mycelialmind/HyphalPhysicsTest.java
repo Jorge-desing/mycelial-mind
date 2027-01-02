@@ -1578,4 +1578,39 @@ class HyphalPhysicsTest {
         HyphalVerletRope.StepOutcome nullOut = HyphalVerletRope.stepVerletV5(posA, prevA, null, null, null, wsA);
         assertEquals(0.0D, nullOut.kineticEnergy(), 1.0E-9D);
     }
+
+    @Test
+    void viscoelasticWorkHardeningStiffensUnderLoadRelaxesAtRestAndCreepsWhenCauterized() {
+        float h = 0.0F;
+        for (int t = 0; t < 40; t++) {
+            h = HyphalVerletRope.stepWorkHardening(h, 1.20D, false, false);
+        }
+        assertTrue(
+                h > 0.35F && h <= HyphalVerletRope.MAX_WORK_HARDENING,
+                "Repeated strain must build work hardening memory");
+
+        double baseComp = HyphalVerletRope.computeHardenedXpbdCompliance(HyphalMorphology.ARTERIAL, 0.75F, false, 0.0F);
+        double hardComp = HyphalVerletRope.computeHardenedXpbdCompliance(HyphalMorphology.ARTERIAL, 0.75F, false, h);
+        double baseBend =
+                HyphalVerletRope.computeHardenedXpbdBendingCompliance(HyphalMorphology.ARTERIAL, 0.75F, false, 0.0F);
+        double hardBend =
+                HyphalVerletRope.computeHardenedXpbdBendingCompliance(HyphalMorphology.ARTERIAL, 0.75F, false, h);
+        assertTrue(hardComp < baseComp, "Work hardening must reduce XPBD distance compliance");
+        assertTrue(hardBend < baseBend, "Work hardening must reduce XPBD bending compliance");
+
+        float relaxed = h;
+        for (int t = 0; t < 60; t++) {
+            relaxed = HyphalVerletRope.stepWorkHardening(relaxed, 1.0D, false, false);
+        }
+        assertTrue(relaxed < h, "Rest ticks must slowly relax viscoelastic work hardening");
+
+        float cauterized = h;
+        for (int t = 0; t < 15; t++) {
+            cauterized = HyphalVerletRope.stepWorkHardening(cauterized, 1.20D, true, false);
+        }
+        assertTrue(cauterized < 0.15F, "Cauterization must rapidly strip work hardening memory");
+        double baseCaut = HyphalVerletRope.computeXpbdCompliance(HyphalMorphology.ARTERIAL, 0.75F, true);
+        double creepComp = HyphalVerletRope.computeHardenedXpbdCompliance(HyphalMorphology.ARTERIAL, 0.75F, true, h);
+        assertTrue(creepComp > baseCaut, "Cauterized strands must exhibit brittle creep compliance increase");
+    }
 }

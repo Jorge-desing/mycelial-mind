@@ -494,6 +494,43 @@ def simulate_verlet_v5_integration() -> dict[str, Any]:
     }
 
 
+def simulate_viscoelastic_hardening_and_creep() -> dict[str, Any]:
+    """Verify adaptive strain-hardening stiffens XPBD compliance and cauterization induces brittle creep."""
+    base_comp = 0.0018
+    h = 0.0
+    for _ in range(40):
+        strain = 1.18
+        gain = min(0.035, (strain - 1.08) * 0.12)
+        h = max(0.0, min(1.0, h + gain))
+    peak_h = h
+    hardened_comp = base_comp * (1.0 - 0.35 * peak_h)
+
+    relaxed_h = peak_h
+    for _ in range(60):
+        relaxed_h = max(0.0, relaxed_h - 0.0025)
+
+    cauterized_h = peak_h
+    for _ in range(15):
+        cauterized_h = max(0.0, cauterized_h - 0.045)
+    creep_comp = min(0.1, base_comp * 1.45)
+
+    stable = (
+        0.35 < peak_h <= 1.0
+        and hardened_comp < base_comp
+        and relaxed_h < peak_h
+        and cauterized_h < 0.15
+        and creep_comp > base_comp
+    )
+    return {
+        "peak_hardening": round(peak_h, 4),
+        "relaxed_hardening": round(relaxed_h, 4),
+        "cauterized_hardening": round(cauterized_h, 4),
+        "hardened_compliance_ratio": round(hardened_comp / base_comp, 4),
+        "creep_compliance_ratio": round(creep_comp / base_comp, 4),
+        "stable": stable,
+    }
+
+
 def main() -> int:
     results = [simulate_xpbd_strand(spec) for spec in MORPHOLOGIES]
     sweep = sweep_node_counts()
@@ -502,6 +539,7 @@ def main() -> int:
     twist = simulate_cosserat_bend_twist_coupling()
     precision = simulate_solver_precision_suite()
     verlet_v5 = simulate_verlet_v5_integration()
+    visco = simulate_viscoelastic_hardening_and_creep()
     cosserat = run_pyelastica_reference()
     report = {
         "xpbd_morphologies": results,
@@ -512,6 +550,7 @@ def main() -> int:
         "cosserat_bend_twist": twist,
         "solver_precision_suite": precision,
         "verlet_v5_integration": verlet_v5,
+        "viscoelastic_hardening_creep": visco,
         "pyelastica_reference": cosserat,
         "all_stable": all(r["stable"] for r in results)
         and all(r["stable"] for r in sweep)
@@ -520,6 +559,7 @@ def main() -> int:
         and twist["stable"]
         and precision["stable"]
         and verlet_v5["stable"]
+        and visco["stable"]
         and cosserat.get("finite", True),
     }
     print(json.dumps(report, indent=2))
