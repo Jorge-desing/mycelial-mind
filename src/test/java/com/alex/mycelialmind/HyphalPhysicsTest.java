@@ -795,6 +795,7 @@ class HyphalPhysicsTest {
         HyphalVerletRope.solveXpbdBendingPass(px, py, pz, freeMass, lambdas, 3, 1.85D, 0.02D, false);
         double chordAfter = Math.hypot(px[2] - px[0], py[2] - py[0]);
         assertTrue(chordAfter > chordBefore, "XPBD bending pass must spread sharp kink outer nodes apart");
+        assertTrue(py[1] < 0.8D, "3-point XPBD bending pass must pull sharp kink middle node toward chord");
 
         Vec3 a = new Vec3(0.0D, 5.0D, 0.0D);
         Vec3 b = new Vec3(4.0D, 5.0D, 0.0D);

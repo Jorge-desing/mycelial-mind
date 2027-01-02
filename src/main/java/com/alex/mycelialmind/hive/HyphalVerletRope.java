@@ -1928,6 +1928,14 @@ public final class HyphalVerletRope {
             px[far] += w2 * dl * nx;
             py[far] += w2 * dl * ny;
             pz[far] += w2 * dl * nz;
+            int mid = i + 1;
+            double wMid = invMass[mid];
+            if (wMid > 0.0D) {
+                double midPull = Math.min(0.25D, Math.abs(dl) * wMid * 0.5D);
+                px[mid] += ((px[i] + px[far]) * 0.5D - px[mid]) * midPull;
+                py[mid] += ((py[i] + py[far]) * 0.5D - py[mid]) * midPull;
+                pz[mid] += ((pz[i] + pz[far]) * 0.5D - pz[mid]) * midPull;
+            }
         }
     }
 

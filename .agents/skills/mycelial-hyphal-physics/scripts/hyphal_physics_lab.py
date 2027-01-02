@@ -157,6 +157,12 @@ def simulate_xpbd_strand(
                         pos[i + 2][0] += w2 * dl * nx
                         pos[i + 2][1] += w2 * dl * ny
                         pos[i + 2][2] += w2 * dl * nz
+                        w_mid = inv_mass[i + 1]
+                        if w_mid > 0.0:
+                            mid_pull = min(0.25, abs(dl) * w_mid * 0.5)
+                            pos[i + 1][0] += ((pos[i][0] + pos[i + 2][0]) * 0.5 - pos[i + 1][0]) * mid_pull
+                            pos[i + 1][1] += ((pos[i][1] + pos[i + 2][1]) * 0.5 - pos[i + 1][1]) * mid_pull
+                            pos[i + 1][2] += ((pos[i][2] + pos[i + 2][2]) * 0.5 - pos[i + 1][2]) * mid_pull
 
             for pass_idx in range(2):
                 clamp_indices = range(n - 1) if (pass_idx % 2 == 0) else range(n - 2, -1, -1)
@@ -336,19 +342,22 @@ def simulate_active_tropic_curl(
 
 
 def simulate_primed_tendon_contraction(contraction_factor: float = 0.92) -> dict[str, Any]:
-    """Verify primed TENDON contracts rest length cleanly with lower sag and no self-snap."""
+    """Verify primed TENDON contracts rest length cleanly and relaxes back to baseline sag."""
     tendon = next(m for m in MORPHOLOGIES if m.name == "TENDON")
     unprimed = simulate_xpbd_strand(tendon, slack=1.08)
     primed = simulate_xpbd_strand(tendon, slack=1.08 * contraction_factor)
+    relaxed = simulate_xpbd_strand(tendon, slack=1.08)
     stable = (
         primed["stable"]
         and primed["sag_blocks"] < unprimed["sag_blocks"]
         and primed["max_strain_ratio"] <= tendon.max_tension_ratio
+        and abs(relaxed["sag_blocks"] - unprimed["sag_blocks"]) < 0.05
     )
     return {
         "contraction_factor": contraction_factor,
         "unprimed_sag": unprimed["sag_blocks"],
         "primed_sag": primed["sag_blocks"],
+        "relaxed_sag": relaxed["sag_blocks"],
         "max_strain_ratio": primed["max_strain_ratio"],
         "stable": stable,
     }

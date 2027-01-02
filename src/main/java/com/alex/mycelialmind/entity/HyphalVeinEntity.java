@@ -1058,6 +1058,7 @@ public class HyphalVeinEntity extends Entity {
                     && pinB
                     && !outcome.inFluid()
                     && getWaveAmp() < HyphalPhysics.WAVE_MIN_AMPLITUDE
+                    && Math.abs(getTwistAngle()) < 0.04F
                     && outcome.kineticEnergy() < 1.0E-5D) {
                 settleTicks++;
                 if (settleTicks >= 15) {
@@ -1456,8 +1457,13 @@ public class HyphalVeinEntity extends Entity {
         if (primed > 0) {
             if (getMorphology() != HyphalMorphology.TENDON || isCauterized() || isSymbioticGraft()) {
                 entityData.set(DATA_PRIMED_TICKS, 0);
+                wakePhysics();
             } else {
-                entityData.set(DATA_PRIMED_TICKS, primed - 1);
+                int nextPrimed = primed - 1;
+                entityData.set(DATA_PRIMED_TICKS, nextPrimed);
+                if (nextPrimed == 0) {
+                    wakePhysics();
+                }
             }
         }
         if (hasActiveBolus()) {
@@ -2280,6 +2286,8 @@ public class HyphalVeinEntity extends Entity {
             growthAnchors.addAll(oldGrowthAnchors);
             double recoilBonus = 1.0D + HyphalVerletRope.computeTwistSeverRecoilBonus(getTwistAngle());
             HyphalVerletRope.applySeverRecoil(this.verletPos, this.verletPrevPos, true, hitPos, 0.14D * recoilBonus);
+            this.twistVelocity = 0.0F;
+            entityData.set(DATA_TWIST_ANGLE, 0.0F);
             pushNodesToSynchedData();
 
             // Disconnected half spawns unrooted with cut end free and withers progressively

@@ -633,3 +633,12 @@
   - Sincronizado `DATA_TWIST_ANGLE` (umbral `>= 0.04F`) en `HyphalVeinEntity`, conectado el bono de retroceso al cortar en `severAt` y aplicada la torsión dinámica respetando `isReducedUiMotion()` en `HyphalVeinRenderer`.
 - **Archivos / Símbolos:** `.agents/skills/mycelial-hyphal-physics/{SKILL.md,references/xpbd-cosserat-guide.md,scripts/hyphal_physics_lab.py}`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalVeinRenderer.java`, `HyphalPhysicsTest.java`.
 - **Verificación / Skills / Estado:** Local: `hyphal_physics_lab.py` (`all_stable: true`), `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `@GameTest` aislado `hyphal_verlet_filament`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-hyphal-physics` y docs CodeMode sincronizados (`391` JUnit).
+
+## [2027-01-01 20:10] - Pulido de fisica XPBD/Cosserat (flexion 3 puntos, wake de TENDON y liberacion de torsion)
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Añadido centrado suave del nodo medio `i + 1` (`midPull <= 0.25`) en `HyphalVerletRope.solveXpbdBendingPass` y replicado en `scripts/hyphal_physics_lab.py` (redujo `max_strain_ratio` en `EXPLORATORY`, `TENDON` y `SPORANGIAL`).
+  - `HyphalVeinEntity`: `wakePhysics()` al expirar/cancelar `DATA_PRIMED_TICKS` para relajar `TENDON` de `0.92x -> 1.0x`, guarda `|twist| < 0.04F` antes de `physicsSleeping = true`, y reset de `twistVelocity`/`DATA_TWIST_ANGLE` tras liberar el bono de retroceso en `severAt`.
+  - Reforzado `HyphalPhysicsTest.xpbdBendingComplianceAndPassStraightenKinksAndStabilizeMorphologies` (`py[1] < 0.8D`) y chequeo `relaxed_sag == unprimed_sag` en `hyphal_physics_lab.py`.
+- **Archivos / Símbolos:** `.agents/skills/mycelial-hyphal-physics/{references/xpbd-cosserat-guide.md,scripts/hyphal_physics_lab.py}`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`.
+- **Verificación / Skills / Estado:** Local: `hyphal_physics_lab.py` (`all_stable: true`, `relaxed_sag = 0.7848`), `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `@GameTest` aislado `hyphal_verlet_filament`, `run_deslop_check` (`0` hallazgos). Skill actualizada: `mycelial-hyphal-physics`.
