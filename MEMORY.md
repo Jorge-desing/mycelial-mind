@@ -669,3 +669,12 @@
   - Se agregaron tareas `antislop:gate` y `antislop:gate:staged` en `Taskfile.yml` y la suite `scripts/test_antislop_delivery_gate.py` (5 tests nuevos).
 - **Archivos / Símbolos:** `scripts/antislop_delivery_gate.py`, `scripts/test_antislop_delivery_gate.py`, `scripts/antigravity_deslop_hook.py`, `scripts/test_antigravity_deslop_hook.py`, `scripts/git_hook_runner.py`, `Taskfile.yml`, `.github/workflows/verify.yml`, `.agents/rules/antislop-during.md`, `.agents/skills/antislop/SKILL.md`, `.agents/skills/deslop/SKILL.md`.
 - **Verificación / Skills / Estado:** `py_compile` + `unittest` `25/25` OK (`test_deslop_check`, `test_antislop_delivery_gate`, `test_antigravity_deslop_hook`, `test_agy_skill_router`). Skills actualizadas: `antislop`, `deslop`. Pendiente commit, push y validacion de CI.
+
+## [2027-01-02 03:30] - Endurecimiento de Antislop Delivery Gate (CI shallow clone, PostToolUse y paleta UI)
+- **Tipo:** `CORRECCIÓN`
+- **Resumen:**
+  - `scripts/antislop_delivery_gate.py`: se agrego fallback automatico `two-dot` (`<base>..HEAD`) cuando `git merge-base` falla en clones shallow de CI, desentrecomillado de rutas con espacios en `diff --git` y exclusion de `MycelialUiPalette.java` para no emitir falsos positivos por definiciones de tokens hex.
+  - `scripts/antigravity_deslop_hook.py`: `_post_tool_use_succeeded` ahora rechaza salidas en texto plano con `Command exited with code N` (`N != 0`) o `Antislop Delivery Gate: FAIL`, y `PostToolUse` respeta `--no-stamp` para no sellar corridas de solo lectura.
+  - `.github/workflows/verify.yml` y `scripts/git_hook_runner.py`: `automation-config` ahora usa `fetch-depth: 2` y el SHA exacto (`pull_request.base.sha` o `github.event.before`) para no evaluar diffs vacios en CI, y `git_hook_runner.py` omite el re-escaneo redundante de `_run_advisory_deslop_check` cuando el Delivery Gate ya evaluo `diff_text`.
+- **Archivos / Símbolos:** `scripts/antislop_delivery_gate.py`, `scripts/test_antislop_delivery_gate.py`, `scripts/antigravity_deslop_hook.py`, `scripts/test_antigravity_deslop_hook.py`, `scripts/git_hook_runner.py`, `.github/workflows/verify.yml`.
+- **Verificación / Skills / Estado:** `py_compile` + `unittest` `27/27` OK. Skills revisadas: `antislop` y `deslop` siguen alineadas sin cambios adicionales. Pendiente commit, push y CI.

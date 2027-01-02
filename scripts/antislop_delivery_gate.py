@@ -37,7 +37,7 @@ _DESIGN_DIAL_RE = re.compile(
     r"ENERGY\s*[:=]?\s*[123].*RHYTHM\s*[:=]?\s*[123].*MOTION\s*[:=]?\s*[123]",
     re.IGNORECASE,
 )
-_DIFF_FILE_RE = re.compile(r"^diff --git a/(.+?) b/(.+?)$")
+_DIFF_FILE_RE = re.compile(r"^diff --git (\"?a/.+?\"?) (\"?b/.+?\"?)$")
 _NEW_FILE_MODE_RE = re.compile(r"^new file mode ")
 _DIFF_HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
@@ -54,6 +54,15 @@ class GateCheck:
 
 def _normalize_rel(path: str) -> str:
     return path.replace("\\", "/").lstrip("./")
+
+
+def _unquote_diff_path(raw_path: str, prefix: str) -> str:
+    cleaned = raw_path.strip()
+    if len(cleaned) >= 2 and cleaned[0] == '"' and cleaned[-1] == '"':
+        cleaned = cleaned[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    if cleaned.startswith(prefix):
+        cleaned = cleaned[len(prefix) :]
+    return _normalize_rel(cleaned)
 
 
 def is_ui_path(rel_path: str) -> bool:
@@ -90,7 +99,7 @@ def _parse_changed_files_and_added(diff_text: str) -> tuple[list[str], set[str],
     for raw in diff_text.splitlines():
         m_file = _DIFF_FILE_RE.match(raw)
         if m_file:
-            rel = _normalize_rel(m_file.group(2))
+            rel = _unquote_diff_path(m_file.group(2), "b/")
             current_file = rel if rel and rel != "/dev/null" else None
             if current_file and current_file not in changed:
                 changed.append(current_file)
@@ -141,7 +150,9 @@ def collect_diff_text(
         res_work = _run_git(["diff", "--unified=0", "--no-color", "HEAD", *path_args], repo_root)
         return resolved, res_work.stdout if res_work.returncode == 0 else ""
 
-    res_committed = _run_git(["diff", "--unified=0", "--no-color", f"{resolved}...HEAD", *path_args], repo_root)
+    mb = _run_git(["merge-base", resolved, "HEAD"], repo_root)
+    diff_range = f"{resolved}...HEAD" if (mb.returncode == 0 and mb.stdout.strip()) else f"{resolved}..HEAD"
+    res_committed = _run_git(["diff", "--unified=0", "--no-color", diff_range, *path_args], repo_root)
     res_working = _run_git(["diff", "--unified=0", "--no-color", "HEAD", *path_args], repo_root)
     parts = [res_committed.stdout if res_committed.returncode == 0 else ""]
     if res_working.returncode == 0 and res_working.stdout.strip():
@@ -175,7 +186,12 @@ def _check_ui_heuristics(
             stripped = text.strip()
             if not stripped or stripped.startswith("//") or stripped.startswith("/*") or stripped.startswith("*"):
                 continue
-            if rel_path.endswith(".java") and "MycelialUiPalette" not in text and _HEX_COLOR_RE.search(text):
+            if (
+                rel_path.endswith(".java")
+                and Path(rel_path).name != "MycelialUiPalette.java"
+                and "MycelialUiPalette" not in text
+                and _HEX_COLOR_RE.search(text)
+            ):
                 purpose_checks.append(
                     GateCheck(
                         block="Purpose-Gate",

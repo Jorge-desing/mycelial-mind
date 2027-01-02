@@ -242,7 +242,10 @@ class AntigravityDeslopHookTests(unittest.TestCase):
         self.assertTrue(antigravity_deslop_hook._is_mcp_execute_deslop_call('return await call_tool("run_deslop_check", {})'))
         self.assertFalse(antigravity_deslop_hook._post_tool_use_succeeded({"toolOutput": {"ok": False}}))
         self.assertFalse(antigravity_deslop_hook._post_tool_use_succeeded({"toolOutput": json.dumps({"findings": [{"rule": "x"}]})}))
+        self.assertFalse(antigravity_deslop_hook._post_tool_use_succeeded({"toolOutput": "Command exited with code 1.\nFAIL"}))
+        self.assertFalse(antigravity_deslop_hook._post_tool_use_succeeded({"toolOutput": "Antislop Delivery Gate: FAIL (Scoped)"}))
         self.assertTrue(antigravity_deslop_hook._post_tool_use_succeeded({"toolOutput": json.dumps({"ok": True, "findings": []})}))
+        self.assertTrue(antigravity_deslop_hook._post_tool_use_succeeded({"toolOutput": "Command exited with code 0.\nAntislop Delivery Gate: PASS (Scoped)"}))
 
         # Chained `git add <file>; git commit` extracts explicit path and ignores broad add
         self.assertEqual(

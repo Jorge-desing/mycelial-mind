@@ -153,6 +153,50 @@ class AntislopDeliveryGateTests(unittest.TestCase):
             self.assertIn(key, stamps)
             self.assertIn(payload["diff_hash"], stamps[key]["hashes"])
 
+    def test_palette_definition_skips_raw_hex_warning_and_unquotes_spaces(self) -> None:
+        diff_text = (
+            "diff --git a/src/main/java/com/alex/mycelialmind/client/screen/MycelialUiPalette.java "
+            "b/src/main/java/com/alex/mycelialmind/client/screen/MycelialUiPalette.java\n"
+            "index 1111111..2222222 100644\n"
+            "--- a/src/main/java/com/alex/mycelialmind/client/screen/MycelialUiPalette.java\n"
+            "+++ b/src/main/java/com/alex/mycelialmind/client/screen/MycelialUiPalette.java\n"
+            "@@ -1 +1 @@\n"
+            "+    public static final int SURFACE = 0xFF0A1416;\n"
+            'diff --git "a/docs/user guide.md" "b/docs/user guide.md"\n'
+            "index 1111111..2222222 100644\n"
+            '--- "a/docs/user guide.md"\n'
+            '+++ "b/docs/user guide.md"\n'
+            "@@ -1 +1 @@\n"
+            "+Clean guide line.\n"
+        )
+        report = antislop_delivery_gate.evaluate_diff_text(diff_text, REPO_ROOT)
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["warning_count"], 0)
+        self.assertIn("docs/user guide.md", report["surfaces"]["changed_files"])
+
+    def test_collect_diff_falls_back_to_two_dot_when_merge_base_missing(self) -> None:
+        with patch.object(antislop_delivery_gate.deslop_check, "_resolve_base_ref", return_value="deadbeef"):
+            calls: list[list[str]] = []
+
+            def fake_run_git(args, repo_root):
+                calls.append(list(args))
+                if args[0] == "merge-base":
+                    return subprocess.CompletedProcess(args, 1, "", "no merge base")
+                if args[0] == "diff" and args[3] == "deadbeef..HEAD":
+                    return subprocess.CompletedProcess(
+                        args,
+                        0,
+                        "diff --git a/a.txt b/a.txt\nindex 1..2 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n+hi\n",
+                        "",
+                    )
+                return subprocess.CompletedProcess(args, 0, "", "")
+
+            with patch.object(antislop_delivery_gate, "_run_git", side_effect=fake_run_git):
+                resolved, diff_text = antislop_delivery_gate.collect_diff_text(REPO_ROOT, base_ref="deadbeef")
+            self.assertEqual(resolved, "deadbeef")
+            self.assertIn("diff --git a/a.txt b/a.txt", diff_text)
+            self.assertTrue(any("deadbeef..HEAD" in c for c in calls))
+
 
 if __name__ == "__main__":
     unittest.main()

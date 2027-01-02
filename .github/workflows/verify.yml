@@ -103,6 +103,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Cache npm for Renovate validator
         if: needs.changes.outputs.renovate == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -132,11 +133,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          BASE_REF="HEAD~1"
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}" || true
-            BASE_REF="origin/${{ github.base_ref }}"
-          else
-            BASE_REF="HEAD~1"
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            if [ -n "$BASE_SHA" ]; then
+              git fetch --no-tags --depth=1 origin "$BASE_SHA" 2>/dev/null || true
+              BASE_REF="$BASE_SHA"
+            fi
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            BEFORE_SHA="${{ github.event.before }}"
+            if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+              git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BEFORE_SHA" 2>/dev/null || true
+              BASE_REF="$BEFORE_SHA"
+            fi
           fi
           python3 scripts/antislop_delivery_gate.py --base "$BASE_REF" --no-stamp
 

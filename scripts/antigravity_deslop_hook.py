@@ -22,6 +22,8 @@ _GIT_COMMIT_RE = re.compile(r"(?:^|[;&|\r\n]\s*)(?:git(?:\.exe)?\s+(?:[^;&|\r\n]
 _GIT_ADD_RE = re.compile(r"(?:^|[;&|\r\n]\s*)(?:git(?:\.exe)?\s+(?:[^;&|\r\n]*?\s+)?add\b)")
 _DESLOP_CMD_RE = re.compile(r"(?:deslop_check\.py|\bdeslop:check(?::staged)?\b)", re.IGNORECASE)
 _GATE_CMD_RE = re.compile(r"(?:antislop_delivery_gate\.py|\bantislop:gate(?::staged)?\b)", re.IGNORECASE)
+_EXIT_CODE_RE = re.compile(r"Command exited with code\s+(-?\d+)", re.IGNORECASE)
+_GATE_NO_STAMP_RE = re.compile(r"(?:^|\s)--no-stamp(?:\s|$)")
 _WORKTREE_HINT_RE = re.compile(
     r"""(?:["']worktree_path["']\s*:\s*|\bworktree_path\s*=\s*)["']([^"']+)["']""",
     re.IGNORECASE,
@@ -284,6 +286,11 @@ def _post_tool_use_succeeded(payload: dict[str, Any]) -> bool:
             stripped = raw.strip()
             if not stripped:
                 continue
+            exit_m = _EXIT_CODE_RE.search(stripped)
+            if exit_m and int(exit_m.group(1)) != 0:
+                return False
+            if "Antislop Delivery Gate: FAIL" in stripped:
+                return False
             if stripped.startswith("{"):
                 try:
                     data = json.loads(stripped)
@@ -399,7 +406,7 @@ def _handle_post_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
     if tool_name == "run_command":
         command_line = str(args.get("CommandLine") or "")
         matched_deslop = bool(_DESLOP_CMD_RE.search(command_line))
-        matched_gate = bool(_GATE_CMD_RE.search(command_line))
+        matched_gate = bool(_GATE_CMD_RE.search(command_line)) and not bool(_GATE_NO_STAMP_RE.search(command_line))
     elif tool_name == "call_mcp_tool":
         server_name = str(args.get("ServerName") or "")
         mcp_tool = str(args.get("ToolName") or "")

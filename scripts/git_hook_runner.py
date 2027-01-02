@@ -418,7 +418,8 @@ def run_pre_commit(
         steps.append(("spotlessCheck", _resolve_spotless_check_command(repo_root=repo_root), _build_gradle_env()))
 
     if not steps:
-        _run_advisory_deslop_check(files, repo_root=repo_root)
+        if not diff_text:
+            _run_advisory_deslop_check(files, repo_root=repo_root)
         print("[git-hook] pre-commit: no matching automation/skill/Java changes staged; skipping heavy checks.")
         return 0
 
@@ -431,7 +432,8 @@ def run_pre_commit(
                     file=sys.stderr,
                 )
             return 1
-    _run_advisory_deslop_check(files, repo_root=repo_root)
+    if not diff_text:
+        _run_advisory_deslop_check(files, repo_root=repo_root)
     return 0
 
 
