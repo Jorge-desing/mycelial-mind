@@ -25,6 +25,8 @@ public final class HyphalVerletRope {
     public static final int DEFAULT_CONSTRAINT_ITERATIONS = 5;
     public static final double DEFAULT_MAX_TENSION_RATIO = 1.65D;
     public static final double MAX_NODE_SPEED = 0.65D;
+    public static final double PRIMED_TENDON_REST_LENGTH_FACTOR = 0.92D;
+    public static final double EXPLORATORY_TROPIC_CURL_STRENGTH = 0.018D;
     public static final double DEFAULT_STRETCH_DAMPING = 0.12D;
     public static final double DEFAULT_MAX_SEGMENT_STRETCH = 1.45D;
 
@@ -1922,6 +1924,50 @@ public final class HyphalVerletRope {
             py[far] += w2 * dl * ny;
             pz[far] += w2 * dl * nz;
         }
+    }
+
+    /**
+     * Returns the effective segment rest-length multiplier for primed {@code TENDON} strands,
+     * contracting rest length to visibly tauten the tendon before snaring or whiplash.
+     */
+    public static double computePrimedRestLengthFactor(@Nullable HyphalMorphology morphology, boolean primed) {
+        return (primed && morphology == HyphalMorphology.TENDON) ? PRIMED_TENDON_REST_LENGTH_FACTOR : 1.0D;
+    }
+
+    /**
+     * Applies a smooth distal tropic curl impulse to the outer third of an unpinned strand tip
+     * (thigmotropism toward solid support or photophobia away from bright light).
+     */
+    public static boolean applyDistalTropicCurl(
+            Vec3[] pos,
+            Vec3[] prevPos,
+            @Nullable Vec3 tropicDirection,
+            double strength,
+            boolean pinStart,
+            boolean pinEnd) {
+        if (pos == null
+                || prevPos == null
+                || pos.length < MIN_NODE_COUNT
+                || prevPos.length != pos.length
+                || pinEnd
+                || tropicDirection == null
+                || !Double.isFinite(strength)
+                || strength <= 1.0E-6D) {
+            return false;
+        }
+        double lenSq = tropicDirection.lengthSqr();
+        if (lenSq < 1.0E-6D) {
+            return false;
+        }
+        Vec3 dir = tropicDirection.scale(1.0D / Math.sqrt(lenSq));
+        double clampedStrength = Math.min(0.06D, strength);
+        int startIdx = Math.max(pinStart ? 1 : 0, (pos.length * 2) / 3);
+        int span = Math.max(1, pos.length - startIdx);
+        for (int i = startIdx; i < pos.length; i++) {
+            double weight = (double) (i - startIdx + 1) / (double) span;
+            prevPos[i] = prevPos[i].subtract(dir.scale(clampedStrength * weight));
+        }
+        return true;
     }
 
     private static void relaxSegmentPass(

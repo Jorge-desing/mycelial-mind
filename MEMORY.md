@@ -615,3 +615,12 @@
   - Implementado `xpbdBendLambdas` en `SolverWorkspace`, `computeXpbdBendingCompliance`, `solveXpbdBendingPass` y sobrecarga opt-in de 25 argumentos en `HyphalVerletRope.stepVerletAdvanced` (conservando compatibilidad 23/24-arg), cableada en `HyphalVeinEntity.stepRopeVerlet`.
 - **Archivos / Símbolos:** `.agents/skills/mycelial-hyphal-physics/{SKILL.md,references/xpbd-cosserat-guide.md,scripts/hyphal_physics_lab.py}`, `HyphalMorphology.java`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`.
 - **Verificación / Skills / Estado:** Local: `hyphal_physics_lab.py` (`all_stable: true`, `16/16`), `spotlessApply`, `pmdTest`, `HyphalPhysicsTest` (`xpbdBendingComplianceAndPassStraightenKinksAndStabilizeMorphologies`), `@GameTest` aislado `hyphal_verlet_filament`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-hyphal-physics` y docs CodeMode sincronizados.
+
+## [2027-01-01 19:56] - Curvatura biologica activa Cosserat y contraccion elastica de TENDON armado
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Ampliado `scripts/hyphal_physics_lab.py` con `simulate_active_tropic_curl` (`displacement=0.0354`, `max_strain=1.1173`) y `simulate_primed_tendon_contraction` (`unprimed_sag=0.7848 -> primed_sag=0.3884`, `max_strain=1.1313`), con `all_stable: true` junto a `PyElastica CosseratRod`.
+  - Añadidos `PRIMED_TENDON_REST_LENGTH_FACTOR = 0.92D`, `EXPLORATORY_TROPIC_CURL_STRENGTH = 0.018D`, `computePrimedRestLengthFactor` y `applyDistalTropicCurl` en `HyphalVerletRope`.
+  - Cableada `cachedTropicDir` en `HyphalVeinEntity.refreshDistalTropicDirection` (escalonado cada `10t`: fotofobia `>= 9` y tigmotropismo a `1..2` bloques) y contracción `0.92x` en `stepRopeVerlet` para `TENDON` armado.
+- **Archivos / Símbolos:** `.agents/skills/mycelial-hyphal-physics/{SKILL.md,references/xpbd-cosserat-guide.md,scripts/hyphal_physics_lab.py}`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`.
+- **Verificación / Skills / Estado:** Local: `hyphal_physics_lab.py` (`all_stable: true`), `spotlessApply`, `pmdTest`, `HyphalPhysicsTest` (`47/47`, incl. `cosseratActiveTropicCurlAndPrimedTendonContractionWork`), `@GameTest` aislado `hyphal_verlet_filament`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-hyphal-physics` y docs CodeMode sincronizados (`390` JUnit).

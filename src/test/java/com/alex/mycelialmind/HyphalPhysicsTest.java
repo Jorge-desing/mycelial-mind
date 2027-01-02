@@ -840,6 +840,169 @@ class HyphalPhysicsTest {
     }
 
     @Test
+    void cosseratActiveTropicCurlAndPrimedTendonContractionWork() {
+        assertEquals(0.92D, HyphalVerletRope.computePrimedRestLengthFactor(HyphalMorphology.TENDON, true), 1.0E-6D);
+        assertEquals(1.0D, HyphalVerletRope.computePrimedRestLengthFactor(HyphalMorphology.TENDON, false), 1.0E-6D);
+        assertEquals(1.0D, HyphalVerletRope.computePrimedRestLengthFactor(HyphalMorphology.EXPLORATORY, true), 1.0E-6D);
+
+        Vec3 root = new Vec3(0.0D, 5.0D, 0.0D);
+        Vec3 tip = new Vec3(3.0D, 5.0D, 0.0D);
+        Vec3[] basePos = HyphalVerletRope.initLine(root, tip, 9);
+        Vec3[] basePrev = basePos.clone();
+        Vec3[] curlPos = basePos.clone();
+        Vec3[] curlPrev = basePos.clone();
+
+        assertFalse(HyphalVerletRope.applyDistalTropicCurl(
+                curlPos, curlPrev, new Vec3(0.0D, 1.0D, 0.0D), 0.018D, true, true));
+        assertFalse(HyphalVerletRope.applyDistalTropicCurl(curlPos, curlPrev, Vec3.ZERO, 0.018D, true, false));
+
+        var ws = new HyphalVerletRope.SolverWorkspace();
+        double segLen = 3.0D / 8.0D;
+        double grav = HyphalVerletRope.effectiveGravityForMorphology(0.5F, HyphalMorphology.EXPLORATORY);
+        double bend = HyphalVerletRope.bendingStiffnessForMorphology(0.5F, HyphalMorphology.EXPLORATORY);
+        double comp = HyphalVerletRope.computeXpbdCompliance(HyphalMorphology.EXPLORATORY, 0.5F, false);
+        double bendComp = HyphalVerletRope.computeXpbdBendingCompliance(HyphalMorphology.EXPLORATORY, 0.5F, false);
+        HyphalVerletRope.StepOutcome curlOutcome = null;
+        for (int tick = 0; tick < 60; tick++) {
+            assertTrue(HyphalVerletRope.applyDistalTropicCurl(
+                    curlPos,
+                    curlPrev,
+                    new Vec3(0.0D, 0.0D, 1.0D),
+                    HyphalVerletRope.EXPLORATORY_TROPIC_CURL_STRENGTH,
+                    true,
+                    false));
+            HyphalVerletRope.stepVerletAdvanced(
+                    basePos,
+                    basePrev,
+                    root,
+                    tip,
+                    true,
+                    false,
+                    segLen,
+                    grav,
+                    HyphalVerletRope.DEFAULT_DAMPING,
+                    bend,
+                    Vec3.ZERO,
+                    0.0D,
+                    0.0D,
+                    5,
+                    2,
+                    0.12D,
+                    null,
+                    null,
+                    -1.0F,
+                    0.0F,
+                    ws,
+                    0.0F,
+                    HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH,
+                    comp,
+                    bendComp);
+            curlOutcome = HyphalVerletRope.stepVerletAdvanced(
+                    curlPos,
+                    curlPrev,
+                    root,
+                    tip,
+                    true,
+                    false,
+                    segLen,
+                    grav,
+                    HyphalVerletRope.DEFAULT_DAMPING,
+                    bend,
+                    Vec3.ZERO,
+                    0.0D,
+                    0.0D,
+                    5,
+                    2,
+                    0.12D,
+                    null,
+                    null,
+                    -1.0F,
+                    0.0F,
+                    ws,
+                    0.0F,
+                    HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH,
+                    comp,
+                    bendComp);
+        }
+        assertNotNull(curlOutcome);
+        assertEquals(root.y, curlPos[0].y, 1.0E-6D);
+        assertTrue(curlPos[8].z > basePos[8].z, "Free-tip EXPLORATORY curl must displace tip laterally toward target");
+        assertTrue(curlOutcome.maxSegmentStrain() <= HyphalMorphology.EXPLORATORY.maxTensionRatio());
+
+        // Primed TENDON (0.92x rest length) reduces sag without self-snapping
+        Vec3 tA = new Vec3(0.0D, 5.0D, 0.0D);
+        Vec3 tB = new Vec3(4.0D, 5.0D, 0.0D);
+        double unprimedSeg = 4.32D / 8.0D;
+        double primedSeg = unprimedSeg * HyphalVerletRope.computePrimedRestLengthFactor(HyphalMorphology.TENDON, true);
+        Vec3[] uPos = HyphalVerletRope.initCatenary(tA, tB, 9, 4.32D);
+        Vec3[] uPrev = uPos.clone();
+        Vec3[] pPos = HyphalVerletRope.initCatenary(tA, tB, 9, 4.32D);
+        Vec3[] pPrev = pPos.clone();
+        double tGrav = HyphalVerletRope.effectiveGravityForMorphology(0.75F, HyphalMorphology.TENDON);
+        double tBend = HyphalVerletRope.bendingStiffnessForMorphology(0.75F, HyphalMorphology.TENDON);
+        double tComp = HyphalVerletRope.computeXpbdCompliance(HyphalMorphology.TENDON, 0.75F, false);
+        double tBendComp = HyphalVerletRope.computeXpbdBendingCompliance(HyphalMorphology.TENDON, 0.75F, false);
+        HyphalVerletRope.StepOutcome primedOutcome = null;
+        for (int tick = 0; tick < 60; tick++) {
+            HyphalVerletRope.stepVerletAdvanced(
+                    uPos,
+                    uPrev,
+                    tA,
+                    tB,
+                    true,
+                    true,
+                    unprimedSeg,
+                    tGrav,
+                    HyphalVerletRope.DEFAULT_DAMPING,
+                    tBend,
+                    Vec3.ZERO,
+                    0.0D,
+                    0.0D,
+                    5,
+                    2,
+                    0.12D,
+                    null,
+                    null,
+                    -1.0F,
+                    0.0F,
+                    ws,
+                    0.0F,
+                    HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH,
+                    tComp,
+                    tBendComp);
+            primedOutcome = HyphalVerletRope.stepVerletAdvanced(
+                    pPos,
+                    pPrev,
+                    tA,
+                    tB,
+                    true,
+                    true,
+                    primedSeg,
+                    tGrav,
+                    HyphalVerletRope.DEFAULT_DAMPING,
+                    tBend,
+                    Vec3.ZERO,
+                    0.0D,
+                    0.0D,
+                    5,
+                    2,
+                    0.12D,
+                    null,
+                    null,
+                    -1.0F,
+                    0.0F,
+                    ws,
+                    0.0F,
+                    HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH,
+                    tComp,
+                    tBendComp);
+        }
+        assertNotNull(primedOutcome);
+        assertTrue(pPos[4].y > uPos[4].y, "Primed TENDON contraction must reduce midpoint sag");
+        assertTrue(primedOutcome.maxSegmentStrain() <= HyphalMorphology.TENDON.maxTensionRatio());
+    }
+
+    @Test
     void morphologyHysteresisPreventsSingleTickFlickerAndSupportsImmediateSwitch() {
         var first = HyphalPhysics.stepMorphologyHysteresis(
                 HyphalMorphology.EXPLORATORY, null, 0, HyphalMorphology.TENDON, false);

@@ -5,6 +5,7 @@ import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine;
 import com.alex.mycelialmind.hive.HyphalMorphology;
 import com.alex.mycelialmind.hive.HyphalPhysics;
 import com.alex.mycelialmind.hive.HyphalSiegeDirector;
@@ -168,6 +169,7 @@ public class HyphalVeinEntity extends Entity {
     private final HyphalVerletRope.SolverWorkspace solverWorkspace = new HyphalVerletRope.SolverWorkspace();
     private double lastKineticEnergy = 0.0D;
     private double cachedWindAmplitude = 0.0020D;
+    private Vec3 cachedTropicDir = Vec3.ZERO;
     private int cachedSplineTick = -1;
     private boolean cachedSplineSafe = true;
     private int cachedSplineSubdivisions = -1;
@@ -1144,7 +1146,23 @@ public class HyphalVeinEntity extends Entity {
             BlockPos rootA, BlockPos tipB, boolean pinA, boolean pinB, double restLen, float currentTurgor) {
         Vec3 pA = computeAnchorVec(level(), rootA);
         Vec3 pB = computeAnchorVec(level(), tipB);
-        double segLen = Math.max(0.08D, restLen / (double) (verletPos.length - 1));
+        HyphalMorphology morph = getMorphology();
+        double segLen = Math.max(
+                0.08D,
+                (restLen * HyphalVerletRope.computePrimedRestLengthFactor(morph, isTendonPrimed()))
+                        / (double) (verletPos.length - 1));
+        if (!pinB
+                && morph == HyphalMorphology.EXPLORATORY
+                && !isCauterized()
+                && cachedTropicDir.lengthSqr() > 1.0E-6D) {
+            HyphalVerletRope.applyDistalTropicCurl(
+                    verletPos,
+                    verletPrevPos,
+                    cachedTropicDir,
+                    HyphalVerletRope.EXPLORATORY_TROPIC_CURL_STRENGTH,
+                    pinA,
+                    pinB);
+        }
         double phase = (tickCount + getId() * 7) * 0.08D;
         if (tickCount == 1 || tickCount % 20 == 0) {
             BlockPos midBp = BlockPos.containing(getMidpointNode());
@@ -1159,7 +1177,6 @@ public class HyphalVeinEntity extends Entity {
                         || lavaHazardTicks > 0)
                 ? 2
                 : 1;
-        HyphalMorphology morph = getMorphology();
         float sacCharge = (morph.isSporangial() && !isCauterized()) ? getSporangialCharge() : 0.0F;
         return HyphalVerletRope.stepVerletAdvanced(
                 verletPos,
@@ -1429,6 +1446,7 @@ public class HyphalVeinEntity extends Entity {
         }
         if ((tickCount + getId()) % 10 == 0) {
             tickExploratorySensoryAntenna(serverLevel);
+            refreshDistalTropicDirection(serverLevel);
         }
         // Periodic turgor, cauterization & morphology recalculation (every 20 ticks, staggered per entity)
         if ((tickCount + getId()) % 20 == 0) {
@@ -1701,6 +1719,51 @@ public class HyphalVeinEntity extends Entity {
                     0.90F);
             HiveBlackboard.getInfluenceMap(serverLevel).addInfluence(BlockPos.containing(center), 0.10F, 0.25F, 0.22F);
         }
+    }
+
+    private void refreshDistalTropicDirection(ServerLevel serverLevel) {
+        if (!hasRoot()
+                || isCauterized()
+                || isPinEnd()
+                || getMorphology() != HyphalMorphology.EXPLORATORY
+                || verletPos.length < HyphalVerletRope.MIN_NODE_COUNT) {
+            cachedTropicDir = Vec3.ZERO;
+            return;
+        }
+        BlockPos tipBp = BlockPos.containing(verletPos[verletPos.length - 1]);
+        if (!serverLevel.isLoaded(tipBp)) {
+            cachedTropicDir = Vec3.ZERO;
+            return;
+        }
+        int tipLight = serverLevel.getBrightness(LightLayer.BLOCK, tipBp);
+        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+        if (tipLight >= HyphalAdaptiveArchitectureEngine.PHOTOPHOBIC_STALL_LIGHT) {
+            int darkest = tipLight;
+            Direction bestDir = null;
+            for (Direction dir : MycelialDirections.ALL) {
+                probe.setWithOffset(tipBp, dir);
+                if (!serverLevel.isLoaded(probe)) {
+                    continue;
+                }
+                int neighborLight = serverLevel.getBrightness(LightLayer.BLOCK, probe);
+                if (neighborLight < darkest) {
+                    darkest = neighborLight;
+                    bestDir = dir;
+                }
+            }
+            cachedTropicDir = bestDir != null ? Vec3.atLowerCornerOf(bestDir.getNormal()) : Vec3.ZERO;
+            return;
+        }
+        for (int dist = 1; dist <= 2; dist++) {
+            for (Direction dir : MycelialDirections.ALL) {
+                probe.setWithOffset(tipBp, dir.getStepX() * dist, dir.getStepY() * dist, dir.getStepZ() * dist);
+                if (serverLevel.isLoaded(probe) && isAnchorSupported(serverLevel, probe)) {
+                    cachedTropicDir = Vec3.atLowerCornerOf(dir.getNormal());
+                    return;
+                }
+            }
+        }
+        cachedTropicDir = Vec3.ZERO;
     }
 
     private void tickExploratorySensoryAntenna(ServerLevel serverLevel) {

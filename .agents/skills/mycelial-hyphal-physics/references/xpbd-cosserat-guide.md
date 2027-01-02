@@ -35,6 +35,10 @@ $$\Delta \lambda = \frac{-C(\mathbf{x}) - \tilde{\alpha} \lambda}{w_i + w_j + \t
 
 Ambas compliances se modulan dinámicamente en `HyphalVerletRope` (`computeXpbdCompliance` y `computeXpbdBendingCompliance`) por turgencia (`1.35 - 0.65 * turgor`) y cauterización (`* 0.55`). El paso unilateral de flexión 2-hop (`solveXpbdBendingPass`) usa `xpbdBendLambdas` en `SolverWorkspace` (zero-GC) y se activa vía la sobrecarga de 25 argumentos de `stepVerletAdvanced` (los callers de 23/24 argumentos conservan el doblado ad-hoc por retrocompatibilidad).
 
+### Curvatura biológica activa y contracción elástica (`Cosserat`)
+- **Puntas libres `EXPLORATORY`:** `applyDistalTropicCurl` aplica un impulso suave (`EXPLORATORY_TROPIC_CURL_STRENGTH = 0.018D`) al tercio distal (`i >= 2n/3`) según `cachedTropicDir` (actualizado cada `10t` escalonados en `HyphalVeinEntity.refreshDistalTropicDirection`: huye de luz `>= 9` o se curva hacia soporte sólido cercano a `1..2` bloques). Solo opera con `!pinEnd`.
+- **`TENDON` armado (`isTendonPrimed()`):** `computePrimedRestLengthFactor` contrae la longitud de reposo efectiva a `PRIMED_TENDON_REST_LENGTH_FACTOR = 0.92D` (tensión extra acotada que reduce la flecha a la mitad sin auto-ruptura).
+
 ## 3. Checklist al Portar Fórmulas a Java 21
 
 1. Verificar con `python .agents/skills/mycelial-hyphal-physics/scripts/hyphal_physics_lab.py` que la flecha y energía sean estables para `n = 2..32`.

@@ -255,17 +255,122 @@ def sweep_node_counts(node_counts: tuple[int, ...] = (4, 9, 16, 32)) -> list[dic
     return sweep
 
 
+def simulate_active_tropic_curl(
+    node_count: int = 9,
+    span: float = 3.0,
+    tropic_strength: float = 0.018,
+    steps: int = 60,
+) -> dict[str, Any]:
+    """Verify free-tip EXPLORATORY strand curls smoothly toward a tropic target without instability."""
+    spec = MORPHOLOGIES[0]
+    n = max(2, node_count)
+    seg_len = span / (n - 1)
+    pos = [[span * (i / (n - 1)), 0.0, 0.0] for i in range(n)]
+    prev = [p[:] for p in pos]
+    inv_mass = [0.0 if i == 0 else (1.0 / (1.35 - 0.70 * (i / (n - 1)))) for i in range(n)]
+    alpha_tilde = spec.compliance
+    start_idx = max(1, (n * 2) // 3)
+    target_dir = [0.0, 1.0, 0.0]
+
+    def step_sim(apply_curl: bool) -> tuple[float, float]:
+        cur_pos = [p[:] for p in pos]
+        cur_prev = [p[:] for p in prev]
+        max_strain = 1.0
+        for _ in range(steps):
+            if apply_curl:
+                for i in range(start_idx, n):
+                    weight = (i - start_idx + 1) / (n - start_idx)
+                    cur_prev[i][0] -= target_dir[0] * tropic_strength * weight
+                    cur_prev[i][1] -= target_dir[1] * tropic_strength * weight
+                    cur_prev[i][2] -= target_dir[2] * tropic_strength * weight
+            for i in range(1, n):
+                vx = (cur_pos[i][0] - cur_prev[i][0]) * spec.damping
+                vy = (cur_pos[i][1] - cur_prev[i][1]) * spec.damping
+                vz = (cur_pos[i][2] - cur_prev[i][2]) * spec.damping
+                cur_prev[i][0], cur_prev[i][1], cur_prev[i][2] = cur_pos[i][0], cur_pos[i][1], cur_pos[i][2]
+                cur_pos[i][0] += vx
+                cur_pos[i][1] += vy - spec.gravity
+                cur_pos[i][2] += vz
+            lambdas = [0.0] * (n - 1)
+            for it in range(5):
+                indices = range(n - 1) if (it % 2 == 0) else range(n - 2, -1, -1)
+                for i in indices:
+                    w1 = inv_mass[i]
+                    w2 = inv_mass[i + 1]
+                    w_sum = w1 + w2
+                    if w_sum <= 0.0:
+                        continue
+                    d = _dist(cur_pos[i], cur_pos[i + 1])
+                    if d < 1.0e-6:
+                        continue
+                    c = d - seg_len
+                    dl = (-c - alpha_tilde * lambdas[i]) / (w_sum + alpha_tilde)
+                    lambdas[i] += dl
+                    nx = (cur_pos[i + 1][0] - cur_pos[i][0]) / d
+                    ny = (cur_pos[i + 1][1] - cur_pos[i][1]) / d
+                    nz = (cur_pos[i + 1][2] - cur_pos[i][2]) / d
+                    cur_pos[i][0] -= w1 * dl * nx
+                    cur_pos[i][1] -= w1 * dl * ny
+                    cur_pos[i][2] -= w1 * dl * nz
+                    cur_pos[i + 1][0] += w2 * dl * nx
+                    cur_pos[i + 1][1] += w2 * dl * ny
+                    cur_pos[i + 1][2] += w2 * dl * nz
+            for i in range(n - 1):
+                max_strain = max(max_strain, _dist(cur_pos[i], cur_pos[i + 1]) / seg_len)
+        return cur_pos[-1][1], max_strain
+
+    base_tip_y, _ = step_sim(False)
+    curled_tip_y, max_strain = step_sim(True)
+    displacement = curled_tip_y - base_tip_y
+    stable = (
+        math.isfinite(displacement)
+        and math.isfinite(max_strain)
+        and displacement > 0.02
+        and max_strain <= spec.max_tension_ratio
+    )
+    return {
+        "tip_displacement_toward_target": round(displacement, 4),
+        "max_strain_ratio": round(max_strain, 4),
+        "stable": stable,
+    }
+
+
+def simulate_primed_tendon_contraction(contraction_factor: float = 0.92) -> dict[str, Any]:
+    """Verify primed TENDON contracts rest length cleanly with lower sag and no self-snap."""
+    tendon = next(m for m in MORPHOLOGIES if m.name == "TENDON")
+    unprimed = simulate_xpbd_strand(tendon, slack=1.08)
+    primed = simulate_xpbd_strand(tendon, slack=1.08 * contraction_factor)
+    stable = (
+        primed["stable"]
+        and primed["sag_blocks"] < unprimed["sag_blocks"]
+        and primed["max_strain_ratio"] <= tendon.max_tension_ratio
+    )
+    return {
+        "contraction_factor": contraction_factor,
+        "unprimed_sag": unprimed["sag_blocks"],
+        "primed_sag": primed["sag_blocks"],
+        "max_strain_ratio": primed["max_strain_ratio"],
+        "stable": stable,
+    }
+
+
 def main() -> int:
     results = [simulate_xpbd_strand(spec) for spec in MORPHOLOGIES]
     sweep = sweep_node_counts()
+    tropic = simulate_active_tropic_curl()
+    primed_tendon = simulate_primed_tendon_contraction()
     cosserat = run_pyelastica_reference()
     report = {
         "xpbd_morphologies": results,
         "node_count_sweep_stable": all(r["stable"] for r in sweep),
         "node_count_sweep_count": len(sweep),
+        "active_tropic_curl": tropic,
+        "primed_tendon_contraction": primed_tendon,
         "pyelastica_reference": cosserat,
         "all_stable": all(r["stable"] for r in results)
         and all(r["stable"] for r in sweep)
+        and tropic["stable"]
+        and primed_tendon["stable"]
         and cosserat.get("finite", True),
     }
     print(json.dumps(report, indent=2))
