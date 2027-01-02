@@ -378,24 +378,34 @@ def run_pre_commit(
         return 1
 
     if diff_text:
-        from scripts import deslop_check
+        from scripts import antislop_delivery_gate
 
-        copy_errors, copy_warnings = deslop_check.scan_copywriting_diff(diff_text)
-        if copy_errors:
-            details = "\n  - ".join(f"{e.file}:{e.line} ({e.rule})" for e in copy_errors[:8])
+        gate_report = antislop_delivery_gate.evaluate_diff_text(
+            diff_text,
+            repo_root,
+            base_ref="INDEX",
+            staged_only=True,
+        )
+        if gate_report["status"] == "FAIL":
+            details = "\n  - ".join(
+                f"{b['file']}:{b['line']} [{b['rule']}] {b['message']}"
+                if b["line"]
+                else f"{b['file']} [{b['rule']}] {b['message']}"
+                for b in gate_report["blockers"][:8]
+            )
             print(
-                "[git-hook] BLOCKED: antislop-copywriting R-02 violation (em dash `—` forbidden in lang/docs):\n  - "
-                + details,
+                "[git-hook] BLOCKED: Antislop Delivery Gate FAIL:\n  - " + details,
                 file=sys.stderr,
             )
             return 1
-        if copy_warnings:
+        if gate_report["warnings"]:
             print(
-                f"[git-hook] ADVISORY (antislop-copywriting): {len(copy_warnings)} warning(s) in staged lang/docs:",
+                f"[git-hook] ADVISORY (Antislop Delivery Gate): {len(gate_report['warnings'])} warning(s):",
                 file=sys.stderr,
             )
-            for w in copy_warnings[:8]:
-                print(f"  - {w.file}:{w.line} [{w.rule}] {w.message}", file=sys.stderr)
+            for w in gate_report["warnings"][:8]:
+                loc = f"{w['file']}:{w['line']}" if w["line"] else w["file"]
+                print(f"  - {loc} [{w['rule']}] {w['message']}", file=sys.stderr)
 
     steps: list[tuple[str, list[str], dict[str, str] | None]] = []
     if plan["run_skills_check"]:

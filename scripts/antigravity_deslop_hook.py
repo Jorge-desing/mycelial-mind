@@ -16,11 +16,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts import deslop_check  # noqa: E402
+from scripts import antislop_delivery_gate, deslop_check  # noqa: E402
 
 _GIT_COMMIT_RE = re.compile(r"(?:^|[;&|\r\n]\s*)(?:git(?:\.exe)?\s+(?:[^;&|\r\n]*?\s+)?commit\b)")
 _GIT_ADD_RE = re.compile(r"(?:^|[;&|\r\n]\s*)(?:git(?:\.exe)?\s+(?:[^;&|\r\n]*?\s+)?add\b)")
 _DESLOP_CMD_RE = re.compile(r"(?:deslop_check\.py|\bdeslop:check(?::staged)?\b)", re.IGNORECASE)
+_GATE_CMD_RE = re.compile(r"(?:antislop_delivery_gate\.py|\bantislop:gate(?::staged)?\b)", re.IGNORECASE)
 _WORKTREE_HINT_RE = re.compile(
     r"""(?:["']worktree_path["']\s*:\s*|\bworktree_path\s*=\s*)["']([^"']+)["']""",
     re.IGNORECASE,
@@ -33,12 +34,12 @@ _PATH_HINT_RES = (
 )
 
 _SESSION_REMINDER = (
-    "Puerta automática `deslop`/`antislop` activa en Antigravity: antes de cualquier `git commit` con cambios en "
-    "Java/Python/PowerShell, ejecuta `.agents/skills/deslop/SKILL.md` (`run_deslop_check` en CodeMode o "
-    "`task deslop:check` + revisión semántica del diff contra `main`). Para barridos Java profundos usa `/clean-slop`; "
-    "para UI (`client/screen/`, `client/hud/`), `lang/*.json`, `docs/` o comentarios aplica `antislop` "
-    "(`antislop-code`, `antislop-copywriting`). `PreToolUse` bloqueará `git commit` si hay hallazgos, rayas `—` "
-    "(R-02) en copy/docs o falta el sello de revisión (bypass explícito solo con `--no-verify`)."
+    "Puerta obligatoria Antislop Delivery Gate y deslop activa en cada sesion (incluso backend, datos o tests): "
+    "antes de cualquier `git commit`, ejecuta `python scripts/antislop_delivery_gate.py --base origin/main` "
+    "(o `task antislop:gate`) para emitir el reporte PASS/FAIL y sellar el diff actual, mas `run_deslop_check` "
+    "en CodeMode si tocas Java/Python/PowerShell. `PreToolUse` bloqueara `git commit` ante Hard Gates "
+    "(R-02 rayas, R-16 buzzwords, emojis en headings/bullets MD, hallazgos de deslop) o falta del sello PASS "
+    "(bypass explicito solo con `--no-verify`)."
 )
 
 
@@ -293,8 +294,13 @@ def _post_tool_use_succeeded(payload: dict[str, Any]) -> bool:
         if isinstance(data, dict):
             if data.get("ok") is False:
                 return False
+            if str(data.get("status") or "").upper() == "FAIL":
+                return False
             findings = data.get("findings")
             if isinstance(findings, list) and len(findings) > 0:
+                return False
+            blockers = data.get("blockers")
+            if isinstance(blockers, list) and len(blockers) > 0:
                 return False
             exit_code = data.get("exit_code")
             if isinstance(exit_code, int) and exit_code != 0:
@@ -352,6 +358,13 @@ def _stamp_path(payload: dict[str, Any], repo_root: Path) -> Path:
     return repo_root / ".agent-tmp" / "deslop_reviewed.json"
 
 
+def _gate_stamp_path(payload: dict[str, Any], repo_root: Path) -> Path:
+    art_dir = str(payload.get("artifactDirectoryPath") or "").strip()
+    if art_dir:
+        return Path(art_dir) / "scratch" / ".antislop_gate.json"
+    return repo_root / ".agent-tmp" / "antislop_gate.json"
+
+
 def _load_stamps(path: Path) -> dict[str, Any]:
     if not path.is_file():
         return {}
@@ -379,12 +392,14 @@ def _handle_post_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
     tool_name = str(tool_call.get("name") or "")
     args = tool_call.get("args") or {}
 
-    matched = False
+    matched_deslop = False
+    matched_gate = False
     command_line = ""
     worktree_hint = ""
     if tool_name == "run_command":
         command_line = str(args.get("CommandLine") or "")
-        matched = bool(_DESLOP_CMD_RE.search(command_line))
+        matched_deslop = bool(_DESLOP_CMD_RE.search(command_line))
+        matched_gate = bool(_GATE_CMD_RE.search(command_line))
     elif tool_name == "call_mcp_tool":
         server_name = str(args.get("ServerName") or "")
         mcp_tool = str(args.get("ToolName") or "")
@@ -392,35 +407,51 @@ def _handle_post_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
         code = str(mcp_args.get("code") or "") if isinstance(mcp_args, dict) else ""
         if server_name == "mycelial-mind-dev":
             if mcp_tool == "run_deslop_check":
-                matched = True
+                matched_deslop = True
             elif mcp_tool == "execute":
-                matched = _is_mcp_execute_deslop_call(code)
-        if matched and code:
+                matched_deslop = _is_mcp_execute_deslop_call(code)
+        if matched_deslop and code:
             wt_m = _WORKTREE_HINT_RE.search(code)
             if wt_m:
                 worktree_hint = wt_m.group(1).strip()
 
-    if not matched:
+    if not matched_deslop and not matched_gate:
         return {}
 
     target_root = resolve_target_repo_root(
         command_line,
         worktree_hint or str(payload.get("cwd") or ""),
     )
-    _, staged_hash = _get_inspectable_diff_info(target_root, staged_only=True)
-    _, combined_hash = _get_inspectable_diff_info(target_root, staged_only=False)
-    hashes = [h for h in (staged_hash, combined_hash) if h]
-    if not hashes:
-        return {}
 
-    stamp_file = _stamp_path(payload, target_root)
-    stamps = _load_stamps(stamp_file)
-    stamps[_stamp_key(payload, target_root)] = {
-        "hashes": hashes,
-        "staged_hash": staged_hash,
-        "combined_hash": combined_hash,
-    }
-    _save_stamps(stamp_file, stamps)
+    if matched_deslop or matched_gate:
+        _, staged_hash = _get_inspectable_diff_info(target_root, staged_only=True)
+        _, combined_hash = _get_inspectable_diff_info(target_root, staged_only=False)
+        hashes = [h for h in (staged_hash, combined_hash) if h]
+        if hashes:
+            stamp_file = _stamp_path(payload, target_root)
+            stamps = _load_stamps(stamp_file)
+            stamps[_stamp_key(payload, target_root)] = {
+                "hashes": hashes,
+                "staged_hash": staged_hash,
+                "combined_hash": combined_hash,
+            }
+            _save_stamps(stamp_file, stamps)
+
+    if matched_gate:
+        _, staged_diff = antislop_delivery_gate.collect_diff_text(target_root, staged_only=True)
+        _, combined_diff = antislop_delivery_gate.collect_diff_text(target_root, staged_only=False)
+        _, gate_staged_hash = antislop_delivery_gate.compute_gate_fingerprint(staged_diff)
+        _, gate_combined_hash = antislop_delivery_gate.compute_gate_fingerprint(combined_diff)
+        gate_hashes = [h for h in (gate_staged_hash, gate_combined_hash) if h]
+        if gate_hashes:
+            antislop_delivery_gate.write_gate_stamp(
+                _gate_stamp_path(payload, target_root),
+                conversation_id=str(payload.get("conversationId") or "default"),
+                repo_root=target_root,
+                hashes=gate_hashes,
+                status="PASS",
+                scope="Stamped",
+            )
     return {}
 
 
@@ -440,70 +471,91 @@ def _handle_pre_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
     has_chained_add = bool(_GIT_ADD_RE.search(command_line))
     chained_paths = _extract_chained_git_add_paths(command_line) if has_chained_add else []
     staged_files, staged_hash = _get_inspectable_diff_info(target_root, staged_only=True)
-    use_staged_only = (not has_chained_add) and bool(staged_files)
+    _, raw_staged_diff = antislop_delivery_gate.collect_diff_text(target_root, staged_only=True)
+    all_staged_files, _ = antislop_delivery_gate.compute_gate_fingerprint(raw_staged_diff)
+    use_staged_only = (not has_chained_add) and bool(all_staged_files)
     scope_paths: list[str] | None = None
 
     if use_staged_only:
         inspectable, current_hash = staged_files, staged_hash
+        target_diff = raw_staged_diff
+        resolved_base = "INDEX"
     elif chained_paths:
         scope_paths = chained_paths
         inspectable, current_hash = _get_inspectable_diff_info(target_root, staged_only=False, paths=scope_paths)
+        resolved_base, target_diff = antislop_delivery_gate.collect_diff_text(
+            target_root,
+            staged_only=False,
+            paths=scope_paths,
+        )
     else:
         inspectable, current_hash = _get_inspectable_diff_info(target_root, staged_only=False)
+        resolved_base, target_diff = antislop_delivery_gate.collect_diff_text(target_root, staged_only=False)
 
-    copy_diff = _get_raw_diff(target_root, staged_only=use_staged_only, paths=scope_paths)
-    copy_errors, _ = deslop_check.scan_copywriting_diff(copy_diff)
-    if copy_errors:
-        preview = "; ".join(f"{e.file}:{e.line} ({e.rule})" for e in copy_errors[:5])
-        return {
-            "decision": "deny",
-            "reason": (
-                f"Puerta antislop-copywriting (R-02): se detectaron {len(copy_errors)} raya(s) `—` "
-                f"en copy/docs ({preview}). Sustitúyelas por coma, punto, dos puntos o paréntesis "
-                "antes de hacer `git commit` (o usa `--no-verify` solo ante excepción justificada)."
-            ),
-        }
-
-    if not inspectable:
+    all_changed, gate_hash = antislop_delivery_gate.compute_gate_fingerprint(target_diff)
+    if not all_changed:
         return {"decision": "allow"}
 
-    report = deslop_check.analyze_diff(
+    gate_report = antislop_delivery_gate.evaluate_diff_text(
+        target_diff,
         target_root,
+        base_ref=resolved_base,
         staged_only=use_staged_only,
-        paths=scope_paths,
-        strict=False,
     )
-    findings = report.get("findings") or []
-    if findings:
-        preview = "; ".join(report.get("advisory_warnings", [])[:5])
+    if gate_report["status"] == "FAIL":
+        blockers = gate_report["blockers"]
+        preview = "; ".join(
+            f"{b['file']}:{b['line']} ({b['rule']})" if b["line"] else f"{b['file']} ({b['rule']})"
+            for b in blockers[:5]
+        )
         return {
             "decision": "deny",
             "reason": (
-                f"Puerta deslop (Antigravity): se detectaron {len(findings)} posible(s) hallazgo(s) de slop "
-                f"({preview}). Límpialos siguiendo `.agents/skills/deslop/SKILL.md` y vuelve a ejecutar "
-                "`await call_tool(\"run_deslop_check\", {\"base_ref\": \"origin/main\", \"include_diff\": True})` "
-                "en CodeMode (o `task deslop:check`) antes de hacer `git commit` (o usa `--no-verify` "
-                "solo ante un falso positivo justificado)."
+                f"Antislop Delivery Gate FAIL ({len(blockers)} bloqueo(s)): {preview}. "
+                "Corrige los Hard Gates (R-02 rayas, R-16 buzzwords, emojis MD o slop de deslop_check) "
+                "y vuelve a ejecutar `python scripts/antislop_delivery_gate.py` (o `task antislop:gate`) "
+                "antes de hacer `git commit` (bypass explicito solo con `--no-verify`)."
             ),
         }
 
-    stamps = _load_stamps(_stamp_path(payload, target_root))
-    entry = stamps.get(_stamp_key(payload, target_root)) or {}
-    recorded_hashes = entry.get("hashes") if isinstance(entry, dict) else []
-    combined_ok = False
-    if scope_paths and isinstance(entry, dict) and entry.get("combined_hash"):
-        _, full_combined = _get_inspectable_diff_info(target_root, staged_only=False)
-        combined_ok = full_combined == entry.get("combined_hash")
-    if (not isinstance(recorded_hashes, list) or current_hash not in recorded_hashes) and not combined_ok:
+    gate_stamps = _load_stamps(_gate_stamp_path(payload, target_root))
+    gate_entry = gate_stamps.get(_stamp_key(payload, target_root)) or {}
+    gate_hashes = gate_entry.get("hashes") if isinstance(gate_entry, dict) else []
+    gate_combined_ok = False
+    if scope_paths:
+        _, full_combined_diff = antislop_delivery_gate.collect_diff_text(target_root, staged_only=False)
+        _, full_gate_hash = antislop_delivery_gate.compute_gate_fingerprint(full_combined_diff)
+        gate_combined_ok = isinstance(gate_hashes, list) and full_gate_hash in gate_hashes
+
+    if (not isinstance(gate_hashes, list) or gate_hash not in gate_hashes) and not gate_combined_ok:
         return {
             "decision": "deny",
             "reason": (
-                "Puerta deslop (Antigravity): ejecuta primero `.agents/skills/deslop/SKILL.md` "
-                "(`await call_tool(\"run_deslop_check\", {\"base_ref\": \"origin/main\", \"include_diff\": True})` "
-                "en CodeMode o `task deslop:check` + revisión semántica del diff) sobre los cambios actuales "
-                "antes de reintentar `git commit` (o usa `--no-verify` solo ante un falso positivo justificado)."
+                "Antislop Delivery Gate pendiente: en cada sesion (incluso backend, datos o tests) "
+                "ejecuta primero `python scripts/antislop_delivery_gate.py --base origin/main` "
+                "(o `task antislop:gate`) para emitir el reporte PASS/FAIL y sellar el diff actual "
+                "antes de hacer `git commit` (bypass explicito solo con `--no-verify`)."
             ),
         }
+
+    if inspectable:
+        stamps = _load_stamps(_stamp_path(payload, target_root))
+        entry = stamps.get(_stamp_key(payload, target_root)) or {}
+        recorded_hashes = entry.get("hashes") if isinstance(entry, dict) else []
+        combined_ok = False
+        if scope_paths and isinstance(entry, dict) and entry.get("combined_hash"):
+            _, full_combined = _get_inspectable_diff_info(target_root, staged_only=False)
+            combined_ok = full_combined == entry.get("combined_hash")
+        if (not isinstance(recorded_hashes, list) or current_hash not in recorded_hashes) and not combined_ok:
+            return {
+                "decision": "deny",
+                "reason": (
+                    "Puerta deslop (Antigravity): ejecuta primero `.agents/skills/deslop/SKILL.md` "
+                    "(`await call_tool(\"run_deslop_check\", {\"base_ref\": \"origin/main\", \"include_diff\": True})` "
+                    "en CodeMode o `task deslop:check` + revision semantica del diff) sobre los cambios actuales "
+                    "antes de reintentar `git commit` (o usa `--no-verify` solo ante un falso positivo justificado)."
+                ),
+            }
 
     return {"decision": "allow"}
 

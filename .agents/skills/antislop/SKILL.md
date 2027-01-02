@@ -29,7 +29,8 @@ Carga siempre este núcleo junto con la sub-skill de la superficie afectada:
 3. Evita prohibiciones duras (`R-01`..`R-40`), incluyendo `R-02` (sin guiones largos em-dash en copy/docs), `R-16` (sin vocabulario vacío de IA) y `R-36`/`R-38` (sin datos ni citas inventadas).
 4. Consulta [references/upstream.md](references/upstream.md) para el catálogo completo de reglas y el Delivery Gate.
 
-## Integración CodeMode (Mycelial Mind)
+## Integración CodeMode y Delivery Gate (Mycelial Mind)
 - Recurso MCP: `mycelial://skills/antislop`
 - Verificación DoD: `await call_tool("run_skill_dod", {"skill_name": "antislop", "dry_run": False})`
+- **Delivery Gate obligatorio por sesion (incluye backend, datos y tests):** `python scripts/antislop_delivery_gate.py --base origin/main` (o `task antislop:gate` / `task antislop:gate:staged`). Emite reporte `PASS/FAIL` (`Full` para UI nueva/rediseño, `Scoped` con bloques N/A para el resto) y sella el hash del diff en `<artifactDirectoryPath>/scratch/.antislop_gate.json` (o `.agent-tmp/antislop_gate.json`). Exigido por hooks de Antigravity, `.githooks/pre-commit` y CI (`verify.yml`).
 - Para comprobaciones automáticas del diff sobre `lang/`, `docs/` y comentarios: `await call_tool("run_deslop_check", {"base_ref": "origin/main"})`

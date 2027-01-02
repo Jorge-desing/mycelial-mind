@@ -92,9 +92,29 @@ class AntigravityDeslopHookTests(unittest.TestCase):
             subprocess.run(["git", "add", "."], cwd=root, check=True, capture_output=True)
             subprocess.run(["git", "commit", "-m", "init"], cwd=root, check=True, capture_output=True)
 
-            # 1. Non-inspectable only -> allow without stamp
+            # 1. Non-code docs edit -> still requires Antislop Delivery Gate PASS stamp
             readme.write_text("# Updated\n", encoding="utf-8")
             subprocess.run(["git", "add", "README.md"], cwd=root, check=True, capture_output=True)
+            deny_docs_unstamped = antigravity_deslop_hook.handle_hook_event({
+                "hookEventName": "PreToolUse",
+                "conversationId": "conv-1",
+                "artifactDirectoryPath": str(art_dir),
+                "cwd": str(root),
+                "toolCall": {"name": "run_command", "args": {"CommandLine": "git commit -m 'docs'"}},
+            })
+            self.assertEqual(deny_docs_unstamped["decision"], "deny")
+            self.assertIn("Antislop Delivery Gate", deny_docs_unstamped["reason"])
+
+            antigravity_deslop_hook.handle_hook_event({
+                "hookEventName": "PostToolUse",
+                "conversationId": "conv-1",
+                "artifactDirectoryPath": str(art_dir),
+                "cwd": str(root),
+                "toolCall": {
+                    "name": "run_command",
+                    "args": {"CommandLine": f'Push-Location "{root}"; python scripts/antislop_delivery_gate.py --base main'},
+                },
+            })
             allow_docs = antigravity_deslop_hook.handle_hook_event({
                 "hookEventName": "PreToolUse",
                 "conversationId": "conv-1",
@@ -128,11 +148,9 @@ class AntigravityDeslopHookTests(unittest.TestCase):
                 "toolCall": {"name": "run_command", "args": {"CommandLine": "git commit -m 'clean'"}},
             })
             self.assertEqual(deny_unstamped["decision"], "deny")
-            self.assertIn("SKILL.md", deny_unstamped["reason"])
-            self.assertIn("run_deslop_check", deny_unstamped["reason"])
-            self.assertIn("include_diff", deny_unstamped["reason"])
+            self.assertIn("Antislop Delivery Gate", deny_unstamped["reason"])
 
-            # 4. PostToolUse (run_command deslop_check.py) stamps hash -> PreToolUse allows
+            # 4. PostToolUse (run_command antislop_delivery_gate.py) stamps both gate & deslop -> PreToolUse allows
             post_res = antigravity_deslop_hook.handle_hook_event({
                 "hookEventName": "PostToolUse",
                 "conversationId": "conv-1",
@@ -140,7 +158,7 @@ class AntigravityDeslopHookTests(unittest.TestCase):
                 "cwd": str(root),
                 "toolCall": {
                     "name": "run_command",
-                    "args": {"CommandLine": f'Push-Location "{root}"; python scripts/deslop_check.py --base main'},
+                    "args": {"CommandLine": f'Push-Location "{root}"; python scripts/antislop_delivery_gate.py --base main'},
                 },
             })
             self.assertEqual(post_res, {})
@@ -193,19 +211,15 @@ class AntigravityDeslopHookTests(unittest.TestCase):
             })
             self.assertEqual(still_denied["decision"], "deny")
 
-            # 6. PostToolUse via CodeMode run_preflight_audit(mode='changed') stamps hash -> PreToolUse allows
+            # 6. PostToolUse via task antislop:gate stamps hash -> PreToolUse allows
             antigravity_deslop_hook.handle_hook_event({
                 "hookEventName": "PostToolUse",
                 "conversationId": "conv-1",
                 "artifactDirectoryPath": str(art_dir),
                 "cwd": str(root),
                 "toolCall": {
-                    "name": "call_mcp_tool",
-                    "args": {
-                        "ServerName": "mycelial-mind-dev",
-                        "ToolName": "execute",
-                        "Arguments": {"code": 'return await call_tool("run_preflight_audit", {"mode": "changed"})'},
-                    },
+                    "name": "run_command",
+                    "args": {"CommandLine": f'Push-Location "{root}"; task antislop:gate'},
                 },
             })
             allow_mcp = antigravity_deslop_hook.handle_hook_event({
@@ -213,7 +227,7 @@ class AntigravityDeslopHookTests(unittest.TestCase):
                 "conversationId": "conv-1",
                 "artifactDirectoryPath": str(art_dir),
                 "cwd": str(root),
-                "toolCall": {"name": "run_command", "args": {"CommandLine": "git commit -m 'mcp stamped'"}},
+                "toolCall": {"name": "run_command", "args": {"CommandLine": "git commit -m 'gate stamped'"}},
             })
             self.assertEqual(allow_mcp, {"decision": "allow"})
 
@@ -291,7 +305,7 @@ class AntigravityDeslopHookTests(unittest.TestCase):
             })
             self.assertEqual(res["decision"], "deny")
             self.assertNotIn("redundant_comment_tell", res["reason"])
-            self.assertIn("SKILL.md", res["reason"])
+            self.assertIn("Antislop Delivery Gate", res["reason"])
 
     def test_pre_tool_use_blocks_em_dash_in_lang_and_docs(self) -> None:
         with patch.dict(os.environ, _clean_git_env(), clear=True), tempfile.TemporaryDirectory() as tmp:

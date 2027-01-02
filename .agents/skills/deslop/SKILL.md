@@ -60,10 +60,10 @@ Aplica las simplificaciones **únicamente** en tu diff y respetando las frontera
 
 ## 3. Puerta Automática en Antigravity (`.agents/hooks.json`)
 
-El workspace refuerza `deslop` automáticamente para el agente principal y subagentes mediante [hooks.json](../../hooks.json) y [antigravity_deslop_hook.py](../../../scripts/antigravity_deslop_hook.py):
-- **`SessionStart`:** inyecta un recordatorio de sistema al iniciar la conversación.
-- **`PostToolUse`:** al ejecutarse `run_deslop_check` o `run_preflight_audit` (en modo `changed`/predeterminado) vía `CodeMode` (validado por AST para no aceptar menciones en comentarios), o `deslop_check.py` / `task deslop:check` sin errores ni hallazgos, sella el hash SHA-256 del diff inspeccionable actual en `<artifactDirectoryPath>/scratch/.deslop_reviewed.json`.
-- **`PreToolUse` (`run_command`):** antes de cualquier `git commit` con archivos Java/Python/PowerShell inspeccionables (acotando el diff a los archivos explícitos en `git add <paths>; git commit`), bloquea (`deny`) si `deslop_check.py` detecta hallazgos, si falta el sello de revisión o ante errores internos (`fail-closed`). Solo omite el bloqueo cuando `--no-verify` se pasa como flag real de `git commit` (no dentro de `-m`).
+El workspace refuerza el **Antislop Delivery Gate** y `deslop` automáticamente para el agente principal y subagentes mediante [hooks.json](../../hooks.json), [antigravity_deslop_hook.py](../../../scripts/antigravity_deslop_hook.py) y [antislop_delivery_gate.py](../../../scripts/antislop_delivery_gate.py):
+- **`SessionStart`:** inyecta un recordatorio obligatorio de ejecutar `python scripts/antislop_delivery_gate.py --base origin/main` (o `task antislop:gate`) antes de cada `git commit`, incluso en sesiones de backend, datos o tests.
+- **`PostToolUse`:** al ejecutarse `antislop_delivery_gate.py` / `task antislop:gate` sin `FAIL`, sella el hash SHA-256 de todos los archivos del diff en `<artifactDirectoryPath>/scratch/.antislop_gate.json` (y también el de `deslop` para código inspeccionable). Al ejecutarse `run_deslop_check`, `run_preflight_audit(changed)` o `deslop_check.py`, sella `<artifactDirectoryPath>/scratch/.deslop_reviewed.json`.
+- **`PreToolUse` (`run_command`):** antes de cualquier `git commit` con cambios (acotando el diff a los archivos explícitos en `git add <paths>; git commit`), bloquea (`deny`) si el Antislop Delivery Gate falla (`R-02` rayas, `R-16` buzzwords, emojis decorativos en headings/bullets MD, hallazgos de `deslop_check`), si falta el sello `PASS` o ante errores internos (`fail-closed`). Solo omite el bloqueo cuando `--no-verify` se pasa como flag real de `git commit` (no dentro de `-m`).
 
 ## 4. Relación con Otras Skills
 

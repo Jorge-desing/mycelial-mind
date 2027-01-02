@@ -660,3 +660,12 @@
   - Verificado `-Xlint:deprecation` / `-Xlint:unchecked`: `0` warnings `unchecked` y solo deprecaciones estandar de MC `1.21.1` en llamadas de terceros.
 - **Archivos / Símbolos:** `src/main/java/com/alex/mycelialmind/test/MycelialGameTests.java`, `src/main/java/com/alex/mycelialmind/test/HomeostasisAndHyphalGameTests.java`.
 - **Verificación / Skills / Estado:** `spotlessApply spotlessCheck compileJava test archTest pmdTest` OK (`27s`); 3 corridas consecutivas de `runGameTestServer -PisolatedGameTests=true` OK (`264/264` en `9.839s`, `10.09s` y `10.24s`); `validate_agent_skills.py` OK (`24` skills, `0` warnings); `run_deslop_check(strict=True)` OK (`0` findings). Skills `mycelial-hyphal-physics` y `neoforge-gametest` revisadas y sin cambios requeridos. Pendiente cierre de PR #89 y CI post-merge.
+
+## [2027-01-02 03:25] - Configuracion de Antislop Delivery Gate obligatorio en cada sesion
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Se creo `scripts/antislop_delivery_gate.py` (CLI `--base`, `--staged`, `--format markdown|json`, `--stamp-file`, `--no-stamp`) que evalua los 4 bloques (Hard Gate bloqueante para R-02 em-dash, R-16 buzzwords, emojis decorativos en headings/bullets MD y hallazgos de `deslop_check`; Purpose-Gate/Liveliness/Craftsmanship como advertencias para literales hex UI, `isReducedUiMotion` y bloques de 4+ comentarios) con reporte `Full` para UI nueva o `Scoped` (con bloques N/A) para backend, datos o tests.
+  - Se integro en las 3 capas acordadas: hooks de Antigravity (`scripts/antigravity_deslop_hook.py` en `SessionStart`, `PreToolUse` sobre todo `git commit` y `PostToolUse` sellando `scratch/.antislop_gate.json`), `.githooks/pre-commit` (`scripts/git_hook_runner.py`) y GitHub Actions (`.github/workflows/verify.yml`).
+  - Se agregaron tareas `antislop:gate` y `antislop:gate:staged` en `Taskfile.yml` y la suite `scripts/test_antislop_delivery_gate.py` (5 tests nuevos).
+- **Archivos / Símbolos:** `scripts/antislop_delivery_gate.py`, `scripts/test_antislop_delivery_gate.py`, `scripts/antigravity_deslop_hook.py`, `scripts/test_antigravity_deslop_hook.py`, `scripts/git_hook_runner.py`, `Taskfile.yml`, `.github/workflows/verify.yml`, `.agents/rules/antislop-during.md`, `.agents/skills/antislop/SKILL.md`, `.agents/skills/deslop/SKILL.md`.
+- **Verificación / Skills / Estado:** `py_compile` + `unittest` `25/25` OK (`test_deslop_check`, `test_antislop_delivery_gate`, `test_antigravity_deslop_hook`, `test_agy_skill_router`). Skills actualizadas: `antislop`, `deslop`. Pendiente commit, push y validacion de CI.

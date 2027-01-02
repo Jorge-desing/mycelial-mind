@@ -122,12 +122,23 @@ jobs:
           set -euo pipefail
           python3 scripts/validate_agent_skills.py
           python3 scripts/mcp/codemode_sync.py --check
-          python3 -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/tools/__init__.py scripts/mcp/tools/meta.py scripts/mcp/tools/code.py scripts/mcp/tools/studios.py scripts/mcp/tools/gradle_tools.py scripts/mcp/tools/diagnostics.py scripts/mcp/tools/rcon.py scripts/mcp/tools/mcpilot.py scripts/mcp/tools/live_sessions.py scripts/clean_diagnostics.py scripts/git_hook_runner.py scripts/deslop_check.py scripts/test_deslop_check.py scripts/antigravity_deslop_hook.py scripts/test_antigravity_deslop_hook.py scripts/agy_skill_router.py scripts/tests/test_agy_skill_router.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/mcp/test_skills_integration.py scripts/validate_agent_skills.py
+          python3 -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/tools/__init__.py scripts/mcp/tools/meta.py scripts/mcp/tools/code.py scripts/mcp/tools/studios.py scripts/mcp/tools/gradle_tools.py scripts/mcp/tools/diagnostics.py scripts/mcp/tools/rcon.py scripts/mcp/tools/mcpilot.py scripts/mcp/tools/live_sessions.py scripts/clean_diagnostics.py scripts/git_hook_runner.py scripts/deslop_check.py scripts/test_deslop_check.py scripts/antislop_delivery_gate.py scripts/test_antislop_delivery_gate.py scripts/antigravity_deslop_hook.py scripts/test_antigravity_deslop_hook.py scripts/agy_skill_router.py scripts/tests/test_agy_skill_router.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/mcp/test_skills_integration.py scripts/validate_agent_skills.py
           PYTHONPATH="scripts/mcp:." uv run --python 3.12 --with-requirements scripts/mcp/requirements.txt bash -c '
             set -euo pipefail
-            python -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/mcp/test_skills_integration.py scripts/test_deslop_check.py scripts/test_antigravity_deslop_hook.py scripts/tests/test_agy_skill_router.py
+            python -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/mcp/test_skills_integration.py scripts/test_deslop_check.py scripts/test_antislop_delivery_gate.py scripts/test_antigravity_deslop_hook.py scripts/tests/test_agy_skill_router.py
             python scripts/mcp/test_server.py --ci
           '
+      - name: Run Antislop Delivery Gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}" || true
+            BASE_REF="origin/${{ github.base_ref }}"
+          else
+            BASE_REF="HEAD~1"
+          fi
+          python3 scripts/antislop_delivery_gate.py --base "$BASE_REF" --no-stamp
 
   assets:
     name: Asset checks
