@@ -1714,6 +1714,16 @@ public final class HyphalVerletRope {
         return 1.0F + (0.04F + 0.08F * c) * (0.5F + 0.5F * Mth.sin(safeTime * 0.14F));
     }
 
+    /** Gravity load factor modulated by SPORANGIAL breathing phase for solver coupling. */
+    public static float effectiveSporangialBreathingLoad(float charge, float timeTicks) {
+        if (!Float.isFinite(charge) || charge < 0.20F) {
+            return 0.0F;
+        }
+        float c = Mth.clamp(charge, 0.0F, 1.0F);
+        float breath = sporangialBreathingScale(c, timeTicks, false);
+        return Mth.clamp(c * breath, 0.0F, 1.25F);
+    }
+
     /** High-frequency transverse micro-vibration for primed or stressed TENDON strands. */
     public static float tendonVibrationOffset(
             @Nullable HyphalMorphology morphology,
@@ -1735,6 +1745,64 @@ public final class HyphalVerletRope {
         float amp = primed ? 0.012F : Mth.clamp((tensionRatio - 1.25F) * 0.025F, 0.0F, 0.010F);
         float safeTime = Float.isFinite(timeTicks) ? timeTicks : 0.0F;
         return envelope * amp * Mth.sin(safeTime * 1.85F + p * 12.0F);
+    }
+
+    /**
+     * Transverse micro-vibration for TENDON strands coupled to Cosserat twist and traveling wave amplitude.
+     */
+    public static float tendonVibrationOffset(
+            @Nullable HyphalMorphology morphology,
+            boolean primed,
+            float tensionRatio,
+            float nodeProgress,
+            float timeTicks,
+            boolean reducedMotion,
+            float twistAngle,
+            float waveAmp) {
+        if (reducedMotion || morphology != HyphalMorphology.TENDON) {
+            return 0.0F;
+        }
+        float baseAmp = primed
+                ? 0.012F
+                : (Float.isFinite(tensionRatio) && tensionRatio > 1.25F
+                        ? Mth.clamp((tensionRatio - 1.25F) * 0.025F, 0.0F, 0.010F)
+                        : 0.0F);
+        float twistBoost = Float.isFinite(twistAngle)
+                ? Mth.clamp(Math.abs(twistAngle) / MAX_COSSERAT_TWIST_RAD, 0.0F, 1.0F) * 0.008F
+                : 0.0F;
+        float waveBoost = (Float.isFinite(waveAmp) && waveAmp > 0.05F) ? Mth.clamp(waveAmp, 0.0F, 1.0F) * 0.006F : 0.0F;
+        if (baseAmp <= 1.0E-4F && twistBoost <= 1.0E-4F && waveBoost <= 1.0E-4F) {
+            return 0.0F;
+        }
+        float p = Float.isFinite(nodeProgress) ? Mth.clamp(nodeProgress, 0.0F, 1.0F) : 0.5F;
+        float envelope = Mth.sin(p * Mth.PI);
+        if (envelope <= 1.0E-4F) {
+            return 0.0F;
+        }
+        float totalAmp = Mth.clamp(baseAmp + twistBoost + waveBoost, 0.0F, 0.022F);
+        float safeTime = Float.isFinite(timeTicks) ? timeTicks : 0.0F;
+        return envelope * totalAmp * Mth.sin(safeTime * 1.85F + p * 12.0F);
+    }
+
+    /** Visual transverse bell displacement along the rope centered at the traveling wave position. */
+    public static float waveTransverseOffset(
+            float wavePos, float waveAmp, int nodeIndex, int nodeCount, boolean reducedMotion) {
+        if (reducedMotion
+                || !Float.isFinite(wavePos)
+                || wavePos < 0.0F
+                || !Float.isFinite(waveAmp)
+                || waveAmp < 0.05F
+                || nodeCount < 3
+                || nodeIndex <= 0
+                || nodeIndex >= nodeCount - 1) {
+            return 0.0F;
+        }
+        float dist = Math.abs(nodeIndex - wavePos);
+        if (dist > 2.2F) {
+            return 0.0F;
+        }
+        float falloff = 1.0F - dist / 2.2F;
+        return Mth.clamp(waveAmp, 0.0F, 1.0F) * falloff * falloff * 0.045F;
     }
 
     private static double sporangialSacNodeLoad(int nodeIndex, int nodeCount) {

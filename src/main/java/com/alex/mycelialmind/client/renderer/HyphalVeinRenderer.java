@@ -210,8 +210,23 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                 unitB[i] = sB;
             }
             float vib = HyphalVerletRope.tendonVibrationOffset(
-                    morphology, primed, tensionRatio, nodeProgress, renderTime, reducedMotion);
-            renderPos[i] = vib != 0.0F ? nodes[i].add(unitA[i].scale(vib)) : nodes[i];
+                    morphology,
+                    primed,
+                    tensionRatio,
+                    nodeProgress,
+                    renderTime,
+                    reducedMotion,
+                    entity.getTwistAngle(),
+                    waveAmp);
+            float waveDisp = HyphalVerletRope.waveTransverseOffset(wavePos, waveAmp, i, n, reducedMotion);
+            Vec3 offset = nodes[i];
+            if (vib != 0.0F) {
+                offset = offset.add(unitA[i].scale(vib));
+            }
+            if (waveDisp != 0.0F) {
+                offset = offset.add(unitB[i].scale(waveDisp));
+            }
+            renderPos[i] = offset;
             halfWidths[i] = isMorphing
                     ? HyphalVerletRope.visualHalfWidthBlended(
                             nutrient,

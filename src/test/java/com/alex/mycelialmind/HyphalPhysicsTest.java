@@ -1468,4 +1468,35 @@ class HyphalPhysicsTest {
                 "Node must not remain embedded inside the thin wall after strain limiting");
         assertTrue(pos[1].x <= 0.25D, "Fast node must be stopped on the entry side of the thin wall");
     }
+
+    @Test
+    void verletV5PhysicsIntegrationCouplesTwistWaveAndSporangialBreathing() {
+        assertEquals(0.0F, HyphalVerletRope.effectiveSporangialBreathingLoad(0.19F, 10.0F), 1.0E-6F);
+        float minLoad = Float.MAX_VALUE;
+        float maxLoad = -Float.MAX_VALUE;
+        for (int t = 0; t < 80; t++) {
+            float load = HyphalVerletRope.effectiveSporangialBreathingLoad(0.85F, t);
+            assertTrue(load >= 0.85F && load <= 1.25F, "Breathing load must oscillate above base and stay capped");
+            minLoad = Math.min(minLoad, load);
+            maxLoad = Math.max(maxLoad, load);
+        }
+        assertTrue(maxLoad > minLoad + 0.05F, "Breathing load must modulate across ticks");
+
+        float vibTwist = HyphalVerletRope.tendonVibrationOffset(
+                HyphalMorphology.TENDON, false, 1.0F, 0.5F, 1.0F, false, 1.6F, 0.0F);
+        float vibWave = HyphalVerletRope.tendonVibrationOffset(
+                HyphalMorphology.TENDON, false, 1.0F, 0.5F, 1.0F, false, 0.0F, 0.7F);
+        float vibReduced = HyphalVerletRope.tendonVibrationOffset(
+                HyphalMorphology.TENDON, false, 1.0F, 0.5F, 1.0F, true, 1.6F, 0.7F);
+        assertNotEquals(0.0F, vibTwist, 1.0E-6F);
+        assertNotEquals(0.0F, vibWave, 1.0E-6F);
+        assertEquals(0.0F, vibReduced, 1.0E-6F);
+
+        float wavePeak = HyphalVerletRope.waveTransverseOffset(4.0F, 0.8F, 4, 9, false);
+        float waveSide = HyphalVerletRope.waveTransverseOffset(4.0F, 0.8F, 5, 9, false);
+        assertTrue(wavePeak > waveSide && waveSide > 0.0F, "Traveling wave displacement must peak at wavePos");
+        assertEquals(0.0F, HyphalVerletRope.waveTransverseOffset(4.0F, 0.8F, 0, 9, false), 1.0E-6F);
+        assertEquals(0.0F, HyphalVerletRope.waveTransverseOffset(4.0F, 0.8F, 8, 9, false), 1.0E-6F);
+        assertEquals(0.0F, HyphalVerletRope.waveTransverseOffset(4.0F, 0.8F, 4, 9, true), 1.0E-6F);
+    }
 }

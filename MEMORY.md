@@ -687,3 +687,13 @@
   - `scripts/test_antislop_delivery_gate.py`: se agrego `test_quoted_copywriting_path_with_spaces_is_still_blocked`.
 - **Archivos / Símbolos:** `scripts/deslop_check.py`, `.github/workflows/verify.yml`, `scripts/test_antislop_delivery_gate.py`.
 - **Verificación / Skills / Estado:** `py_compile` + `unittest` `28/28` OK. Skills revisadas: `antislop` y `deslop` vigentes sin cambios necesarios. Pendiente commit, push y validacion de CI.
+
+## [2027-01-02 03:32] — Integración bidireccional Verlet v5 <-> XPBD/Cosserat
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - `HyphalVerletRope.java`: se añadieron `effectiveSporangialBreathingLoad` (modula la carga gravitatoria de sacos maduros según `sporangialBreathingScale`, `0.0F` bajo `0.20F`, tope `1.25F`), la sobrecarga 8-arg de `tendonVibrationOffset` (acoplada a torsión Cosserat `getTwistAngle` y amplitud de onda `waveAmp`, manteniendo la sobrecarga 6-arg intacta) y `waveTransverseOffset` (desplazamiento transversal visual en campana centrado en `wavePos`, `0.0F` en extremos anclados y con `reducedMotion`).
+  - `HyphalVeinEntity.java`: `stepVerletAdvanced` ahora usa `effectiveSporangialBreathingLoad(getSporangialCharge(), tickCount)` para sacos sporangiales no cauterizados.
+  - `HyphalVeinRenderer.java`: conectado a `tendonVibrationOffset(..., entity.getTwistAngle(), waveAmp)` y suma `waveTransverseOffset` sobre `unitB[i]`.
+  - `HyphalPhysicsTest.java`: añadida prueba `verletV5PhysicsIntegrationCouplesTwistWaveAndSporangialBreathing`.
+- **Archivos / Símbolos:** `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalVeinRenderer.java`, `HyphalPhysicsTest.java`, `.agents/skills/mycelial-hyphal-physics/SKILL.md`, 4 archivos sincronizados por `codemode_sync.py --sync` (`394 -> 395` JUnit).
+- **Verificación / Skills / Estado:** `spotlessApply`, `pmdTest`, `HyphalPhysicsTest` (`BUILD SUCCESSFUL in 16s`), `run_deslop_check` (`0` hallazgos), `validate_agent_skills.py` (`24` skills) en verde. Skill actualizada: `mycelial-hyphal-physics`.

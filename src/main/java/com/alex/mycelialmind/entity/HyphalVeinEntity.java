@@ -1202,7 +1202,9 @@ public class HyphalVeinEntity extends Entity {
                         || lavaHazardTicks > 0)
                 ? 2
                 : 1;
-        float sacCharge = (morph.isSporangial() && !isCauterized()) ? getSporangialCharge() : 0.0F;
+        float sacCharge = (morph.isSporangial() && !isCauterized())
+                ? HyphalVerletRope.effectiveSporangialBreathingLoad(getSporangialCharge(), tickCount)
+                : 0.0F;
         return HyphalVerletRope.stepVerletAdvanced(
                 verletPos,
                 verletPrevPos,
