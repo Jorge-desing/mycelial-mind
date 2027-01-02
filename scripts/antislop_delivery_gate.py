@@ -25,6 +25,7 @@ _UI_JAVA_PREFIXES = (
 )
 _UI_WEB_EXTS = (".html", ".htm", ".css", ".js", ".ts", ".tsx", ".jsx")
 _HEX_COLOR_RE = re.compile(r"0x[0-9A-Fa-f]{6,8}\b|#[0-9A-Fa-f]{6,8}\b")
+_BITMASK_HEX_LITERALS = frozenset({"0XFF000000", "0X00FFFFFF", "0XFFFFFF", "0XFEFEFE"})
 _ANIMATION_HINT_RE = re.compile(
     r"\b(?:animation|keyframes|transition|lerp|easeOut|easeIn|pulse|glow)\b",
     re.IGNORECASE,
@@ -190,18 +191,19 @@ def _check_ui_heuristics(
                 rel_path.endswith(".java")
                 and Path(rel_path).name != "MycelialUiPalette.java"
                 and "MycelialUiPalette" not in text
-                and _HEX_COLOR_RE.search(text)
             ):
-                purpose_checks.append(
-                    GateCheck(
-                        block="Purpose-Gate",
-                        rule="ui_raw_color_literal",
-                        status="WARN",
-                        message="Prefer MycelialUiPalette tokens over raw hex color literals in UI code.",
-                        file=rel_path,
-                        line=lineno,
+                hex_hits = [m.group(0).upper() for m in _HEX_COLOR_RE.finditer(text)]
+                if any(h not in _BITMASK_HEX_LITERALS for h in hex_hits):
+                    purpose_checks.append(
+                        GateCheck(
+                            block="Purpose-Gate",
+                            rule="ui_raw_color_literal",
+                            status="WARN",
+                            message="Prefer MycelialUiPalette tokens over raw hex color literals in UI code.",
+                            file=rel_path,
+                            line=lineno,
+                        )
                     )
-                )
             if _ANIMATION_HINT_RE.search(text):
                 saw_anim = True
             if _REDUCED_MOTION_RE.search(text):

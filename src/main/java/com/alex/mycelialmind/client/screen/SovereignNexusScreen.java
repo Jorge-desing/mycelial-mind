@@ -1012,7 +1012,9 @@ public class SovereignNexusScreen extends Screen {
             ColonySiteHabit habit,
             int stage) {
         if (!isDialectCandidateReady(source, target, habit, stage)) {
-            return hasDialectConflict(source, target, habit) && stage < 0 ? 0xFFFCA5A5 : 0xFFFDE68A;
+            return hasDialectConflict(source, target, habit) && stage < 0
+                    ? MycelialUiPalette.ACCENT_ROSE
+                    : MycelialUiPalette.ACCENT_LEMON;
         }
         return MycelialUiPalette.STATUS_SUCCESS;
     }

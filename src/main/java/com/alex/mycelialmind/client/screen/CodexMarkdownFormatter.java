@@ -23,9 +23,11 @@ public final class CodexMarkdownFormatter {
         }
         String normalized = raw.replace(" — ", " - ").replace("•", "*");
         MutableComponent root = Component.empty();
-        Style normalStyle = Style.EMPTY.withColor(0xEDE7F6);
-        Style boldStyle = Style.EMPTY.withColor(0xFFD166).withBold(true);
-        Style codeStyle = Style.EMPTY.withColor(0x72EFDD);
+        Style normalStyle = Style.EMPTY.withColor(MycelialUiPalette.rgb(MycelialUiPalette.TEXT_LAVENDER));
+        Style boldStyle = Style.EMPTY
+                .withColor(MycelialUiPalette.rgb(MycelialUiPalette.ACCENT_AMBER))
+                .withBold(true);
+        Style codeStyle = Style.EMPTY.withColor(MycelialUiPalette.rgb(MycelialUiPalette.ACCENT_CYAN));
 
         int idx = 0;
         int len = normalized.length();

@@ -113,7 +113,12 @@ public final class CodexPageWidgetRenderer {
             int mouseY) {
         boolean hasSecond = page.recipeId2() != null && !page.recipeId2().isBlank();
         int boxH = 56;
-        graphics.fill(contentX, y, contentX + contentW, y + boxH, 0x99111B24);
+        graphics.fill(
+                contentX,
+                y,
+                contentX + contentW,
+                y + boxH,
+                MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_ELEVATED, 0x99));
         graphics.renderOutline(contentX, y, contentW, boxH, MycelialUiPalette.BORDER_SUBTLE);
 
         if (hasSecond) {
@@ -288,12 +293,18 @@ public final class CodexPageWidgetRenderer {
         boolean reducedMotion = MycelialClientConfig.isReducedUiMotion();
         int borderColor = reducedMotion
                 ? MycelialUiPalette.ACCENT_CYAN
-                : CodexMarkdownFormatter.lerpBioColor(MycelialUiPalette.ACCENT_CYAN, 0xFFB5E48C, pulse);
+                : CodexMarkdownFormatter.lerpBioColor(
+                        MycelialUiPalette.ACCENT_CYAN, MycelialUiPalette.ACCENT_LIME, pulse);
         graphics.blit(atlas, contentX, y, boxW, boxH, 108, 228, 54, 28, 256, 256);
         graphics.renderOutline(contentX, y, boxW, boxH, borderColor);
         if (!reducedMotion) {
             int scanY = y + 3 + (int) (((System.currentTimeMillis() / 35L) % Math.max(1, boxH - 8)));
-            graphics.fill(contentX + 2, scanY, contentX + boxW - 2, scanY + 1, 0x5572EFDD);
+            graphics.fill(
+                    contentX + 2,
+                    scanY,
+                    contentX + boxW - 2,
+                    scanY + 1,
+                    MycelialUiPalette.withAlpha(MycelialUiPalette.ACCENT_CYAN, 0x55));
         }
 
         LivingEntity living = getOrCreatePreviewEntity(page.entityId());
@@ -333,7 +344,12 @@ public final class CodexPageWidgetRenderer {
 
         int infoX = contentX + boxW + 6;
         int infoW = contentW - boxW - 6;
-        graphics.fill(infoX, y, infoX + infoW, y + boxH, 0x99111B24);
+        graphics.fill(
+                infoX,
+                y,
+                infoX + infoW,
+                y + boxH,
+                MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_ELEVATED, 0x99));
         graphics.renderOutline(infoX, y, infoW, boxH, MycelialUiPalette.BORDER_SUBTLE);
 
         Component badge = Component.translatable("gui.mycelialmind.codex.entity_badge", page.entityId());

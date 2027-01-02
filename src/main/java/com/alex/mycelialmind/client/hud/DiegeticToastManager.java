@@ -191,7 +191,8 @@ public final class DiegeticToastManager {
                     x + 7,
                     y + 23,
                     cardW - 14,
-                    PackedColorArgb.withAlpha(0xC7BCE0, Math.round(alpha * 240.0F)));
+                    PackedColorArgb.withAlpha(
+                            MycelialUiPalette.rgb(MycelialUiPalette.TEXT_LAVENDER_MUTED), Math.round(alpha * 240.0F)));
         }
     }
 

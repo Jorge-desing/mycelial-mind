@@ -517,7 +517,7 @@ public class MycelialCodexBookScreen extends Screen {
                     Component.translatable("gui.mycelialmind.codex.search_placeholder"));
             this.searchBox.setMaxLength(40);
             this.searchBox.setBordered(false);
-            this.searchBox.setTextColor(0xFFEDE7F6);
+            this.searchBox.setTextColor(MycelialUiPalette.TEXT_LAVENDER);
             this.searchBox.setValue(this.searchQuery);
             this.searchBox.setResponder(val -> {
                 this.searchQuery = val == null ? "" : val;
@@ -1051,7 +1051,7 @@ public class MycelialCodexBookScreen extends Screen {
                     Component.translatable("gui.mycelialmind.codex.not_loaded"),
                     this.width / 2,
                     this.height / 2,
-                    0xFFFF5555);
+                    MycelialUiPalette.ACCENT_RED_CRITICAL);
             super.render(graphics, mouseX, mouseY, partialTick);
             return;
         }
@@ -1117,7 +1117,8 @@ public class MycelialCodexBookScreen extends Screen {
                     .filter(e -> isGateUnlocked(e.unlockGate()))
                     .count();
             String progress = "[" + unlockedCount + " / " + ch.entries().size() + "]";
-            graphics.drawCenteredString(this.font, progress, left + PANEL_W - 60, top + PANEL_H - 21, 0xFFB5E48C);
+            graphics.drawCenteredString(
+                    this.font, progress, left + PANEL_W - 60, top + PANEL_H - 21, MycelialUiPalette.ACCENT_LIME);
         } else {
             renderLeftIndexSpread(graphics, atlas, left, top, ch, displayedTier, mouseX, mouseY, pulse);
             renderRightReadingSpread(graphics, atlas, left, top, ch, displayedTier, mouseX, mouseY, pulse);
@@ -1188,9 +1189,9 @@ public class MycelialCodexBookScreen extends Screen {
             int alpha = Math.round(60 + 75 * pulse) << 24;
             int rgb =
                     switch (i % 3) {
-                        case 0 -> 0xB5E48C;
-                        case 1 -> 0x72EFDD;
-                        default -> 0x9B4DFF;
+                        case 0 -> MycelialUiPalette.rgb(MycelialUiPalette.ACCENT_LIME);
+                        case 1 -> MycelialUiPalette.rgb(MycelialUiPalette.ACCENT_CYAN);
+                        default -> MycelialUiPalette.rgb(MycelialUiPalette.ACCENT_VIOLET);
                     };
             graphics.fill(sx, sy, sx + size, sy + size, alpha | rgb);
         }
@@ -1206,7 +1207,10 @@ public class MycelialCodexBookScreen extends Screen {
                     int dx = xs[j] - xs[i];
                     int dy = ys[j] - ys[i];
                     if (dx * dx + dy * dy <= maxDistSq) {
-                        int linkCol = linkAlpha | (linksDrawn % 2 == 0 ? 0x72EFDD : 0xB5E48C);
+                        int linkCol = linkAlpha
+                                | (linksDrawn % 2 == 0
+                                        ? MycelialUiPalette.rgb(MycelialUiPalette.ACCENT_CYAN)
+                                        : MycelialUiPalette.rgb(MycelialUiPalette.ACCENT_LIME));
                         for (int s = 1; s < 5; s++) {
                             int lx = xs[i] + (dx * s) / 5;
                             int ly = ys[i] + (dy * s) / 5;
@@ -1267,7 +1271,12 @@ public class MycelialCodexBookScreen extends Screen {
 
     private void renderBookTomeFrame(
             GuiGraphics graphics, ResourceLocation atlas, int left, int top, float threatLevel, float pulse) {
-        graphics.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xCC080D12);
+        graphics.fill(
+                left - 3,
+                top - 3,
+                left + PANEL_W + 3,
+                top + PANEL_H + 3,
+                MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_INSET, 0xCC));
         graphics.fill(left, top, left + PANEL_W, top + PANEL_H, MycelialUiPalette.SURFACE_BASE);
         int outerBorder = threatLevel >= 50.0F
                 ? CodexMarkdownFormatter.lerpBioColor(
@@ -1297,7 +1306,12 @@ public class MycelialCodexBookScreen extends Screen {
             graphics.blit(atlas, spineX, top + 6, SPINE_W, PANEL_H - 12, 85, 7, 7, 186, 256, 256);
             if (threatLevel >= 50.0F) {
                 int surgeAlpha = Math.round(36 + 64 * pulse) << 24;
-                graphics.fill(spineX + 1, top + 14, spineX + SPINE_W - 1, top + PANEL_H - 14, surgeAlpha | 0x72EFDD);
+                graphics.fill(
+                        spineX + 1,
+                        top + 14,
+                        spineX + SPINE_W - 1,
+                        top + PANEL_H - 14,
+                        surgeAlpha | MycelialUiPalette.rgb(MycelialUiPalette.ACCENT_CYAN));
             }
 
             int pageX = left + PAGE_X_OFFSET;
@@ -1421,9 +1435,19 @@ public class MycelialCodexBookScreen extends Screen {
 
             graphics.blit(atlas, card.x(), card.y(), card.w(), card.h(), 180, 228, 72, 17, 256, 256);
             if (selected) {
-                graphics.fill(card.x(), card.y(), card.x() + card.w(), card.y() + card.h(), 0x55162733);
+                graphics.fill(
+                        card.x(),
+                        card.y(),
+                        card.x() + card.w(),
+                        card.y() + card.h(),
+                        MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_ACTIVE, 0x55));
             } else if (hovered) {
-                graphics.fill(card.x(), card.y(), card.x() + card.w(), card.y() + card.h(), 0x3315222E);
+                graphics.fill(
+                        card.x(),
+                        card.y(),
+                        card.x() + card.w(),
+                        card.y() + card.h(),
+                        MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_HOVER, 0x33));
             }
             int border = selected
                     ? MycelialUiPalette.ACCENT_CYAN
@@ -1652,7 +1676,7 @@ public class MycelialCodexBookScreen extends Screen {
                     contentX + 20,
                     pageTop + 4,
                     contentW - 22,
-                    0xFFFFB703,
+                    MycelialUiPalette.ACCENT_GOLD,
                     true);
             graphics.fill(
                     contentX, pageTop + 20, contentX + contentW, pageTop + 21, MycelialUiPalette.DIVIDER_HAIRLINE);
@@ -1662,9 +1686,15 @@ public class MycelialCodexBookScreen extends Screen {
             List<FormattedCharSequence> lines = this.font.split(lockedMsg, contentW - 12);
             int boxH = Math.max(46, lines.size() * 10 + 16);
             graphics.fill(contentX, boxY, contentX + contentW, boxY + boxH, MycelialUiPalette.SURFACE_ELEVATED);
-            graphics.renderOutline(contentX, boxY, contentW, boxH, 0xFFFFB703);
+            graphics.renderOutline(contentX, boxY, contentW, boxH, MycelialUiPalette.ACCENT_GOLD);
             for (int i = 0; i < lines.size(); i++) {
-                graphics.drawString(this.font, lines.get(i), contentX + 6, boxY + 8 + i * 10, 0xFFFFD166, false);
+                graphics.drawString(
+                        this.font,
+                        lines.get(i),
+                        contentX + 6,
+                        boxY + 8 + i * 10,
+                        MycelialUiPalette.ACCENT_AMBER,
+                        false);
             }
             renderRelatedLinksStrip(graphics, contentX, mouseX, mouseY);
             return;
@@ -1690,12 +1720,17 @@ public class MycelialCodexBookScreen extends Screen {
                 contentX + 17,
                 pageTop + 3,
                 contentW - 18,
-                0xFF72EFDD,
+                MycelialUiPalette.ACCENT_CYAN,
                 true);
         int ruleColor = CodexMarkdownFormatter.lerpBioColor(
                 MycelialUiPalette.BORDER_SUBTLE, MycelialUiPalette.BORDER_PANEL, pulse);
         graphics.fill(contentX, pageTop + 15, contentX + contentW, pageTop + 16, ruleColor);
-        graphics.fill(contentX + contentW / 2 - 8, pageTop + 15, contentX + contentW / 2 + 8, pageTop + 16, 0xFFB5E48C);
+        graphics.fill(
+                contentX + contentW / 2 - 8,
+                pageTop + 15,
+                contentX + contentW / 2 + 8,
+                pageTop + 16,
+                MycelialUiPalette.ACCENT_LIME);
 
         int textY = pageTop + 20;
         String type = page.type() != null ? page.type() : "text";
@@ -1713,12 +1748,23 @@ public class MycelialCodexBookScreen extends Screen {
 
         if (shouldMaskSpoilerPage(
                 page.isSpoiler(), this.showSpoilers, canUseAdminFeatures(), entry.unlockGate(), true)) {
-            graphics.fill(contentX, textY, contentX + contentW, textY + 26, 0xAA2A1810);
-            graphics.renderOutline(contentX, textY, contentW, 26, 0xFFFFB703);
+            graphics.fill(
+                    contentX,
+                    textY,
+                    contentX + contentW,
+                    textY + 26,
+                    MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_WARN_TINT, 0xAA));
+            graphics.renderOutline(contentX, textY, contentW, 26, MycelialUiPalette.ACCENT_GOLD);
             List<FormattedCharSequence> spLines =
                     this.font.split(Component.translatable("gui.mycelialmind.codex.spoiler_hidden"), contentW - 8);
             for (int i = 0; i < spLines.size() && i < 2; i++) {
-                graphics.drawString(this.font, spLines.get(i), contentX + 4, textY + 4 + i * 10, 0xFFFFB703, false);
+                graphics.drawString(
+                        this.font,
+                        spLines.get(i),
+                        contentX + 4,
+                        textY + 4 + i * 10,
+                        MycelialUiPalette.ACCENT_GOLD,
+                        false);
             }
             this.maxTextScroll = 0;
         } else {

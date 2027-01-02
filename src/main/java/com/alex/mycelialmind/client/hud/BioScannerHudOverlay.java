@@ -112,7 +112,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
         if (thermalVision != null) {
             int pulseSec = (thermalVision.getDuration() + 19) / 20;
             if (MycelialClientConfig.showSynapticVisionBorder()) {
-                int borderCol = 0x5500F5D4;
+                int borderCol = MycelialUiPalette.withAlpha(MycelialUiPalette.ACCENT_CYBER_CYAN, 0x55);
                 graphics.fill(0, 0, sw, 2, borderCol);
                 graphics.fill(0, sh - 2, sw, sh, borderCol);
                 graphics.fill(0, 2, 2, sh - 2, borderCol);
@@ -364,8 +364,14 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
         int destinationWidth = mc.font.width(destinationText) + 10;
         int destinationX = Math.max(4, sw - destinationWidth - 8);
         int destinationY = thermalVision != null ? 24 : 8;
-        graphics.fill(destinationX, destinationY, destinationX + destinationWidth, destinationY + 12, 0xBB05262E);
-        graphics.drawString(mc.font, destinationText, destinationX + 5, destinationY + 2, 0xFF72EFDD, true);
+        graphics.fill(
+                destinationX,
+                destinationY,
+                destinationX + destinationWidth,
+                destinationY + 12,
+                MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_SCAN_TINT, 0xBB));
+        graphics.drawString(
+                mc.font, destinationText, destinationX + 5, destinationY + 2, MycelialUiPalette.ACCENT_CYAN, true);
     }
 
     private static boolean updateMimicPresenceCache(Minecraft mc, Player player) {
@@ -508,7 +514,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     Component.translatable("hud.mycelialmind.suppressed", suppressedSec),
                     x + 6,
                     lineY,
-                    0xFF4CC9F0,
+                    MycelialUiPalette.ACCENT_SKY,
                     true);
         } else {
             graphics.drawString(
@@ -517,7 +523,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                             "hud.mycelialmind.traits_compact", traits.size(), tier2.size(), synergies.size()),
                     x + 6,
                     lineY,
-                    traits.isEmpty() ? 0xFF9DE0AD : 0xFFFFB703,
+                    traits.isEmpty() ? MycelialUiPalette.ACCENT_MINT : MycelialUiPalette.ACCENT_GOLD,
                     true);
         }
         lineY += 10;
@@ -547,12 +553,17 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                 Component.translatable("hud.mycelialmind.symbiosis", mutagens.size()),
                 x + 6,
                 lineY,
-                mutagens.isEmpty() ? 0xFF8D99AE : 0xFFA3F7B5,
+                mutagens.isEmpty() ? MycelialUiPalette.TEXT_SLATE : MycelialUiPalette.ACCENT_MINT_BRIGHT,
                 true);
         lineY += 10;
         for (SymbioticMutagen m : mutagens) {
             graphics.drawString(
-                    font, Component.literal("  + ").append(MycelialText.mutagen(m)), x + 6, lineY, 0xFF72EFDD, true);
+                    font,
+                    Component.literal("  + ").append(MycelialText.mutagen(m)),
+                    x + 6,
+                    lineY,
+                    MycelialUiPalette.ACCENT_CYAN,
+                    true);
             lineY += 10;
         }
         return lineY;
@@ -567,7 +578,12 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             Set<AdaptationTrait> tier2) {
         if (traits.isEmpty()) {
             graphics.drawString(
-                    font, Component.translatable("hud.mycelialmind.traits_none"), x + 6, lineY, 0xFF9DE0AD, true);
+                    font,
+                    Component.translatable("hud.mycelialmind.traits_none"),
+                    x + 6,
+                    lineY,
+                    MycelialUiPalette.ACCENT_MINT,
+                    true);
             return lineY + 10;
         }
         for (AdaptationTrait trait : traits) {
@@ -595,18 +611,29 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     Component.translatable("hud.mycelialmind.suppressed", suppressedSec),
                     x + 6,
                     lineY,
-                    0xFF4CC9F0,
+                    MycelialUiPalette.ACCENT_SKY,
                     true);
             return lineY + 10;
         }
         if (synergies.isEmpty()) {
             return lineY;
         }
-        graphics.drawString(font, Component.translatable("hud.mycelialmind.synergies"), x + 6, lineY, 0xFFFF6B6B, true);
+        graphics.drawString(
+                font,
+                Component.translatable("hud.mycelialmind.synergies"),
+                x + 6,
+                lineY,
+                MycelialUiPalette.ACCENT_RED_SOFT,
+                true);
         lineY += 10;
         for (HiveSynergy syn : synergies) {
             graphics.drawString(
-                    font, Component.literal("  * ").append(MycelialText.synergy(syn)), x + 6, lineY, 0xFFFF9F1C, true);
+                    font,
+                    Component.literal("  * ").append(MycelialText.synergy(syn)),
+                    x + 6,
+                    lineY,
+                    MycelialUiPalette.ACCENT_ORANGE,
+                    true);
             lineY += 10;
         }
         return lineY;
@@ -649,7 +676,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                             com.alex.mycelialmind.network.ClientColonyCache.getMoralePct()),
                     x,
                     lineY,
-                    0xFF4AD66D,
+                    MycelialUiPalette.ACCENT_EMERALD,
                     true);
             lineY += 10;
         }
@@ -659,7 +686,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     Component.translatable("hud.mycelialmind.codex_unread", unreadCodex),
                     x,
                     lineY,
-                    0xFFB5E48C,
+                    MycelialUiPalette.ACCENT_LIME,
                     true);
             lineY += 10;
         }
@@ -680,11 +707,16 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     Component.translatable("hud.mycelialmind.node_near", dist, dir, links),
                     x,
                     y,
-                    0xFF72EFDD,
+                    MycelialUiPalette.ACCENT_CYAN,
                     true);
         } else {
             graphics.drawString(
-                    font, Component.translatable("hud.mycelialmind.node_none", links), x, y, 0xFF8D99AE, true);
+                    font,
+                    Component.translatable("hud.mycelialmind.node_none", links),
+                    x,
+                    y,
+                    MycelialUiPalette.TEXT_SLATE,
+                    true);
         }
     }
 
@@ -725,7 +757,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     Component.translatable("hud.mycelialmind.spore_rot", rotSec),
                     x,
                     lineY,
-                    0xFFFF595E,
+                    MycelialUiPalette.ACCENT_RED_ALERT,
                     maxWidth);
             lineY += 10;
         }
@@ -737,7 +769,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     Component.translatable("hud.mycelialmind.synaptic_insight", insSec),
                     x,
                     lineY,
-                    0xFF72EFDD,
+                    MycelialUiPalette.ACCENT_CYAN,
                     maxWidth);
             lineY += 10;
         }
@@ -751,7 +783,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                             ClientHiveCache.getDeceptionSecondsRemaining()),
                     x,
                     lineY,
-                    0xFF38B000,
+                    MycelialUiPalette.ACCENT_GREEN,
                     maxWidth);
             lineY += 10;
         }
@@ -807,7 +839,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     Component.translatable("hud.mycelialmind.smothered_pylons", smotheredPylons),
                     x,
                     lineY,
-                    0xFFFF595E,
+                    MycelialUiPalette.ACCENT_RED_ALERT,
                     maxWidth);
             lineY += 10;
         }
@@ -853,7 +885,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     Component.translatable(
                             ClientDiscoveryCache.getActiveShortTermGoal().translationKey()),
                     ClientDiscoveryCache.getLongTermMasteryPercent());
-            color = 0xFFFFD166;
+            color = MycelialUiPalette.ACCENT_AMBER;
         }
         com.alex.mycelialmind.client.screen.MycelialScreenDrawing.drawScaledText(
                 graphics, font, goalLine, x, y, maxWidth, color, true);
@@ -1019,15 +1051,17 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             Component anchorsBadge = Component.translatable("hud.mycelialmind.boss_anchors_badge", remainingAnchors, 3);
             String fittedBadge = font.plainSubstrByWidth(anchorsBadge.getString(), barW);
             int badgeW = font.width(fittedBadge);
-            graphics.drawString(font, fittedBadge, panelX + panelW - badgeW - 5, panelY + 22, 0xFF4CC9F0, true);
+            graphics.drawString(
+                    font, fittedBadge, panelX + panelW - badgeW - 5, panelY + 22, MycelialUiPalette.ACCENT_SKY, true);
         } else if (comboActive) {
             Component comboBadge = Component.translatable("hud.mycelialmind.boss_combo_badge");
             String fittedBadge = font.plainSubstrByWidth(comboBadge.getString(), barW);
             int badgeW = font.width(fittedBadge);
-            graphics.drawString(font, fittedBadge, panelX + panelW - badgeW - 5, panelY + 22, 0xFFFFD166, true);
+            graphics.drawString(
+                    font, fittedBadge, panelX + panelW - badgeW - 5, panelY + 22, MycelialUiPalette.ACCENT_AMBER, true);
         }
         int stateBarY = panelY + 32;
-        graphics.fill(barX, stateBarY, barX + barW, stateBarY + 3, 0xFF221330);
+        graphics.fill(barX, stateBarY, barX + barW, stateBarY + 3, MycelialUiPalette.SURFACE_VIOLET_TINT);
         int stateFillW = Math.round(barW * Math.max(0.0F, Math.min(1.0F, barFill)));
         if (stateFillW > 0) {
             graphics.fill(barX, stateBarY, barX + stateFillW, stateBarY + 3, stateBarColor);

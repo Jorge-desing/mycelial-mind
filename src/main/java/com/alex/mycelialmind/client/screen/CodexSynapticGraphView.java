@@ -179,7 +179,12 @@ public final class CodexSynapticGraphView {
             float pulse,
             int mouseX,
             int mouseY) {
-        graphics.fill(areaX, areaY, areaX + areaW, areaY + areaH, 0xDD0B1117);
+        graphics.fill(
+                areaX,
+                areaY,
+                areaX + areaW,
+                areaY + areaH,
+                MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_BASE, 0xDD));
         graphics.renderOutline(
                 areaX,
                 areaY,
@@ -189,10 +194,20 @@ public final class CodexSynapticGraphView {
                         MycelialUiPalette.BORDER_SUBTLE, MycelialUiPalette.ACCENT_CYAN, pulse * 0.45F));
 
         for (int gx = areaX + 24; gx < areaX + areaW - 8; gx += 28) {
-            graphics.fill(gx, areaY + 2, gx + 1, areaY + areaH - 2, 0x185D768A);
+            graphics.fill(
+                    gx,
+                    areaY + 2,
+                    gx + 1,
+                    areaY + areaH - 2,
+                    MycelialUiPalette.withAlpha(MycelialUiPalette.BORDER_SUBTLE, 0x18));
         }
         for (int gy = areaY + 20; gy < areaY + areaH - 8; gy += 24) {
-            graphics.fill(areaX + 2, gy, areaX + areaW - 2, gy + 1, 0x185D768A);
+            graphics.fill(
+                    areaX + 2,
+                    gy,
+                    areaX + areaW - 2,
+                    gy + 1,
+                    MycelialUiPalette.withAlpha(MycelialUiPalette.BORDER_SUBTLE, 0x18));
         }
 
         Map<String, GraphNode> byId = new HashMap<>(nodes.size() * 2);
@@ -211,7 +226,7 @@ public final class CodexSynapticGraphView {
                 int baseColor = edgeActive
                         ? CodexMarkdownFormatter.lerpBioColor(
                                 MycelialUiPalette.BORDER_SUBTLE, MycelialUiPalette.ACCENT_CYAN, pulse * 0.65F)
-                        : 0x552E3F4D;
+                        : MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_GRAPH_EDGE, 0x55);
                 drawHyphaLine(
                         graphics, parent.centerX(), parent.centerY(), child.centerX(), child.centerY(), baseColor);
 
@@ -241,10 +256,18 @@ public final class CodexSynapticGraphView {
 
             if (!node.unlocked()) {
                 graphics.fill(
-                        node.x() + 1, node.y() + 1, node.x() + node.size() - 1, node.y() + node.size() - 1, 0x880B1117);
+                        node.x() + 1,
+                        node.y() + 1,
+                        node.x() + node.size() - 1,
+                        node.y() + node.size() - 1,
+                        MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_BASE, 0x88));
             } else if (selected) {
                 graphics.fill(
-                        node.x() + 1, node.y() + 1, node.x() + node.size() - 1, node.y() + node.size() - 1, 0x44182633);
+                        node.x() + 1,
+                        node.y() + 1,
+                        node.x() + node.size() - 1,
+                        node.y() + node.size() - 1,
+                        MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_GRAPH_NODE, 0x44));
             }
 
             int border;
@@ -278,7 +301,8 @@ public final class CodexSynapticGraphView {
             if (node.unread()) {
                 int bx = node.x() + node.size() - 6;
                 int by = node.y() - 3;
-                graphics.fill(bx, by, bx + 7, by + 8, 0xEE0B1117);
+                graphics.fill(
+                        bx, by, bx + 7, by + 8, MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_BASE, 0xEE));
                 graphics.renderOutline(bx, by, 7, 8, MycelialUiPalette.ACCENT_CYAN);
                 graphics.drawString(font, "!", bx + 2, by, MycelialUiPalette.ACCENT_CYAN, false);
             }
@@ -291,7 +315,7 @@ public final class CodexSynapticGraphView {
                     node.y() + node.size() + 2,
                     node.unlocked()
                             ? (selected ? MycelialUiPalette.STATUS_SUCCESS : MycelialUiPalette.TEXT_MUTED)
-                            : 0xFF9EAAB5);
+                            : MycelialUiPalette.TEXT_STEEL);
         }
 
         // Archive Engram discovery progress banner when viewing Chapter 9
@@ -304,7 +328,8 @@ public final class CodexSynapticGraphView {
             int bw = Math.min(areaW - 12, font.width(banner) + 12);
             int bx = areaX + (areaW - bw) / 2;
             int by = areaY + 4;
-            graphics.fill(bx, by, bx + bw, by + 12, 0xCC111B24);
+            graphics.fill(
+                    bx, by, bx + bw, by + 12, MycelialUiPalette.withAlpha(MycelialUiPalette.SURFACE_ELEVATED, 0xCC));
             graphics.renderOutline(bx, by, bw, 12, MycelialUiPalette.STATUS_WARNING);
             graphics.drawCenteredString(font, banner, areaX + areaW / 2, by + 2, MycelialUiPalette.STATUS_WARNING);
         }
