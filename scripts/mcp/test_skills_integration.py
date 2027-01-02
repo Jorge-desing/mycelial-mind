@@ -199,6 +199,23 @@ class SkillsCodeModeIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(routed_ui["skills"][0]["resource_uri"], "mycelial://skills/antislop")
         self.assertEqual(routed_ui["skills"][0]["dod_tool"], "run_skill_dod")
 
+    def test_tools_skills_module_exports_match_server_and_meta_reexports(self) -> None:
+        from tools import meta as tools_meta
+        from tools import skills as tools_skills
+
+        for name in tools_skills.__all__:
+            self.assertIs(getattr(server, name), getattr(tools_skills, name), f"server.{name} drift")
+            self.assertIs(getattr(tools_meta, name), getattr(tools_skills, name), f"tools.meta.{name} drift")
+
+    def test_codemode_sync_verifies_tool_modules_and_readme_skill_count(self) -> None:
+        import codemode_sync
+
+        facts = codemode_sync.collect_codemode_facts(REPO_ROOT)
+        self.assertIn("skills", facts["tool_modules"])
+        self.assertIn("blockbench", facts["tool_modules"])
+        report = codemode_sync.audit_codemode_sync(REPO_ROOT, strict_tests=False)
+        self.assertTrue(report["contract_ok"], report["contract_errors"])
+
 
 if __name__ == "__main__":
     unittest.main()

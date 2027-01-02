@@ -164,9 +164,16 @@ def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
 
     skills_dir = repo_root / ".agents" / "skills"
     skill_count = sum(1 for p in skills_dir.glob("*/SKILL.md") if p.is_file()) if skills_dir.is_dir() else 0
+    tools_dir = repo_root / "scripts" / "mcp" / "tools"
+    tool_modules = (
+        sorted(p.stem for p in tools_dir.glob("*.py") if p.is_file() and p.stem != "__init__")
+        if tools_dir.is_dir()
+        else []
+    )
 
     return {
         "tool_count": len(tools),
+        "tool_modules": tool_modules,
         "tools": sorted(tools),
         "tag_count": len(tag_counts),
         "tag_counts": tag_counts,
@@ -302,6 +309,15 @@ def audit_codemode_sync(repo_root: Path, strict_tests: bool = False) -> dict[str
             doc_tags = {tag: int(cnt) for tag, cnt in re.findall(r"`([a-z0-9_]+)`\s+(\d+)", tags_line_m.group(1))}
             if doc_tags != tag_counts:
                 contract_errors.append(f"{rel_skill}: section 6 tag counts {doc_tags} != server.py {tag_counts}")
+
+        mods_m = re.search(r"scripts/mcp/tools/\{([^}]+)\}\.py", skill_text)
+        actual_mods = sorted(facts.get("tool_modules", []))
+        if not mods_m:
+            contract_errors.append(f"{rel_skill}: missing `scripts/mcp/tools/{{...}}.py` module list")
+        else:
+            doc_mods = sorted(m.strip() for m in mods_m.group(1).split(",") if m.strip())
+            if doc_mods != actual_mods:
+                contract_errors.append(f"{rel_skill}: tool modules {doc_mods} != disk {actual_mods}")
 
         _check_pair_match(
             test_warnings,
@@ -442,6 +458,22 @@ def audit_codemode_sync(repo_root: Path, strict_tests: bool = False) -> dict[str
 
     if readme_text:
         _check_int_match(contract_errors, rel_readme, readme_text, r"`tool_count=(\d+)`", tool_count, "README tool_count")
+        _check_int_match(
+            contract_errors,
+            rel_readme,
+            readme_text,
+            r"Skills del proyecto \(`(\d+)` totales\)",
+            facts["skill_count"],
+            "README skill_count",
+        )
+        readme_mods_m = re.search(r"scripts/mcp/tools/\{([^}]+)\}\.py", readme_text)
+        actual_mods = sorted(facts.get("tool_modules", []))
+        if not readme_mods_m:
+            contract_errors.append(f"{rel_readme}: missing `scripts/mcp/tools/{{...}}.py` module list")
+        else:
+            readme_mods = sorted(m.strip() for m in readme_mods_m.group(1).split(",") if m.strip())
+            if readme_mods != actual_mods:
+                contract_errors.append(f"{rel_readme}: tool modules {readme_mods} != disk {actual_mods}")
         _check_pair_match(
             test_warnings,
             rel_readme,

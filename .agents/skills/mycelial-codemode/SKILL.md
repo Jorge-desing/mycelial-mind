@@ -10,7 +10,7 @@ description: >-
 
 # Guía Maestra de FastMCP `CodeMode` (`mycelial-mind-dev`)
 
-`scripts/mcp/server.py` (**FastMCP 4.2.1+** + `CodeMode`/`MontySandboxProvider`, modularizado en `scripts/mcp/tools/{meta,code,studios,gradle_tools,diagnostics,rcon,mcpilot,live_sessions}.py`) expone **99 herramientas** detrás de `search`, `get_schema` y `execute` ([codemode-first.md](../../rules/codemode-first.md)).
+`scripts/mcp/server.py` (**FastMCP 4.2.1+** + `CodeMode`/`MontySandboxProvider`, modularizado en `scripts/mcp/tools/{meta,skills,code,studios,gradle_tools,diagnostics,rcon,mcpilot,live_sessions,blockbench}.py`) expone **99 herramientas** detrás de `search`, `get_schema` y `execute` ([codemode-first.md](../../rules/codemode-first.md)).
 
 - **Enrutador, recetas paralelas, sesiones vivas y tags:** [references/audit-and-tools.md](references/audit-and-tools.md)
 - **Equivalencias CLI a CodeMode:** [references/equivalences.md](references/equivalences.md)
