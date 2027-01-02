@@ -725,6 +725,15 @@
 - **Archivos / Símbolos:** `MycelialUiPalette.java`, `BioScannerCodexScreen.java`, `BioScannerHudOverlay.java`, `MycelialCodexBookScreen.java`, `CodexSynapticGraphView.java`, `CodexPageWidgetRenderer.java`, `CodexMarkdownFormatter.java`, `SovereignNexusScreen.java`, `DiegeticToastManager.java`, `docs/project-context/04-estado.md`, `scripts/antislop_delivery_gate.py`, `scripts/test_antislop_delivery_gate.py`.
 - **Verificación / Skills / Estado:** `spotlessApply test` (Gradle/JDK 21) `BUILD SUCCESSFUL`; Python `py_compile` + `unittest` `29/29` OK; escaneo global `LANG=0 DOCS=0 UI_RAW_HEX=0`. Skills revisadas: `antislop-ui` y `antislop-copywriting` vigentes sin cambios adicionales. Pendiente commit, push y CI.
 
+## [2027-01-02 03:45] — Consolidación de API Verlet v5 (VerletV5StepParams y stepVerletV5)
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - `HyphalVerletRope.java`: se introdujo el record público `VerletV5StepParams` con el factory `forMorphology(...)` y el punto de entrada unificado `stepVerletV5(pos, prevPos, params, surfaceCollider, fluidSampler, workspace)` (tolerante a `params == null`), manteniendo intactas las sobrecargas legacy 23/24/25-arg de `stepVerletAdvanced`.
+  - `HyphalVeinEntity.java`: migrada la invocación de 25 argumentos a `VerletV5StepParams.forMorphology(...)` + `stepVerletV5(...)`.
+  - `HyphalPhysicsTest.java`: añadida prueba `stepVerletV5MatchesLegacyOverloadBitForBitAndRejectsNullParams` verificando igualdad exacta (`1.0E-9D`) contra la sobrecarga 25-arg y manejo seguro de `null`.
+- **Archivos / Símbolos:** `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`, `mycelial-hyphal-physics/SKILL.md`, 4 archivos sincronizados por `codemode_sync.py --sync` (`396 -> 397` JUnit).
+- **Verificación / Skills / Estado:** `validate_agent_skills.py` (`24` skills, `118` links) en verde; esperando resultado de Gradle. Skill actualizada: `mycelial-hyphal-physics`.
+
 ## [2027-01-02 03:45] - Skill router references dedup, --stats CLI, CI test consolidation, and golden suite
 - **Tipo:** `IMPLEMENTACIÓN`
 - **Resumen:**

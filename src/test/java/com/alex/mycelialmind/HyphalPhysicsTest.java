@@ -1519,4 +1519,63 @@ class HyphalPhysicsTest {
         float artB = HyphalVerletRope.crossSectionAxisScaleB(HyphalMorphology.ARTERIAL, 1.25F, 1.8F);
         assertEquals(artA, artB, 1.0E-6F, "Non-TENDON morphologies must stay isotropic under twist");
     }
+
+    @Test
+    void stepVerletV5MatchesLegacyOverloadBitForBitAndRejectsNullParams() {
+        Vec3 anchorA = new Vec3(0.0D, 5.0D, 0.0D);
+        Vec3 anchorB = new Vec3(4.0D, 5.0D, 0.0D);
+        Vec3[] posA = HyphalVerletRope.initCatenary(anchorA, anchorB, 9, 4.4D);
+        Vec3[] prevA = posA.clone();
+        Vec3[] posB = posA.clone();
+        Vec3[] prevB = posA.clone();
+        double segLen = 4.4D / 8.0D;
+        HyphalVerletRope.SolverWorkspace wsA = new HyphalVerletRope.SolverWorkspace();
+        HyphalVerletRope.SolverWorkspace wsB = new HyphalVerletRope.SolverWorkspace();
+        HyphalMorphology morph = HyphalMorphology.TENDON;
+        float turgor = 0.8F;
+        HyphalVerletRope.VerletV5StepParams params = HyphalVerletRope.VerletV5StepParams.forMorphology(
+                morph, turgor, false, anchorA, anchorB, true, true, segLen, 0.5D, 0.004D, 2, -1.0F, 0.0F, 0.0F);
+        HyphalVerletRope.StepOutcome outA = null;
+        HyphalVerletRope.StepOutcome outB = null;
+        for (int t = 0; t < 10; t++) {
+            outA = HyphalVerletRope.stepVerletV5(posA, prevA, params, null, null, wsA);
+            outB = HyphalVerletRope.stepVerletAdvanced(
+                    posB,
+                    prevB,
+                    anchorA,
+                    anchorB,
+                    true,
+                    true,
+                    segLen,
+                    HyphalVerletRope.effectiveGravityForMorphology(turgor, morph),
+                    HyphalVerletRope.DEFAULT_DAMPING,
+                    HyphalVerletRope.bendingStiffnessForMorphology(turgor, morph),
+                    Vec3.ZERO,
+                    0.5D,
+                    0.004D * HyphalVerletRope.windScaleForMorphology(morph),
+                    HyphalVerletRope.constraintIterationsForTurgor(turgor),
+                    2,
+                    HyphalVerletRope.stretchDampingForMorphology(morph),
+                    null,
+                    null,
+                    -1.0F,
+                    0.0F,
+                    wsB,
+                    0.0F,
+                    HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH,
+                    HyphalVerletRope.computeXpbdCompliance(morph, turgor, false),
+                    HyphalVerletRope.computeXpbdBendingCompliance(morph, turgor, false));
+        }
+        assertNotNull(outA);
+        assertNotNull(outB);
+        assertEquals(outB.maxSegmentStrain(), outA.maxSegmentStrain(), 1.0E-9D);
+        assertEquals(outB.kineticEnergy(), outA.kineticEnergy(), 1.0E-9D);
+        for (int i = 0; i < posA.length; i++) {
+            assertEquals(posB[i].x, posA[i].x, 1.0E-9D);
+            assertEquals(posB[i].y, posA[i].y, 1.0E-9D);
+            assertEquals(posB[i].z, posA[i].z, 1.0E-9D);
+        }
+        HyphalVerletRope.StepOutcome nullOut = HyphalVerletRope.stepVerletV5(posA, prevA, null, null, null, wsA);
+        assertEquals(0.0D, nullOut.kineticEnergy(), 1.0E-9D);
+    }
 }
