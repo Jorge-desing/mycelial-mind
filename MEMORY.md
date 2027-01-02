@@ -724,3 +724,20 @@
   - Se ampliaron `MycelialUiPalette` (`withAlpha`, `rgb` y constantes semanticas de color extendido) y `scripts/antislop_delivery_gate.py` (ignora mascaras bit a bit `0xFF000000`/`0x00FFFFFF`/`0xFFFFFF`/`0xFEFEFE`) dejando el escaneo global en `LANG=0 DOCS=0 UI_RAW_HEX=0`.
 - **Archivos / Símbolos:** `MycelialUiPalette.java`, `BioScannerCodexScreen.java`, `BioScannerHudOverlay.java`, `MycelialCodexBookScreen.java`, `CodexSynapticGraphView.java`, `CodexPageWidgetRenderer.java`, `CodexMarkdownFormatter.java`, `SovereignNexusScreen.java`, `DiegeticToastManager.java`, `docs/project-context/04-estado.md`, `scripts/antislop_delivery_gate.py`, `scripts/test_antislop_delivery_gate.py`.
 - **Verificación / Skills / Estado:** `spotlessApply test` (Gradle/JDK 21) `BUILD SUCCESSFUL`; Python `py_compile` + `unittest` `29/29` OK; escaneo global `LANG=0 DOCS=0 UI_RAW_HEX=0`. Skills revisadas: `antislop-ui` y `antislop-copywriting` vigentes sin cambios adicionales. Pendiente commit, push y CI.
+
+## [2027-01-02 03:45] — Consolidación de API Verlet v5 (VerletV5StepParams y stepVerletV5)
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - `HyphalVerletRope.java`: se introdujo el record público `VerletV5StepParams` con el factory `forMorphology(...)` y el punto de entrada unificado `stepVerletV5(pos, prevPos, params, surfaceCollider, fluidSampler, workspace)` (tolerante a `params == null`), manteniendo intactas las sobrecargas legacy 23/24/25-arg de `stepVerletAdvanced`.
+  - `HyphalVeinEntity.java`: migrada la invocación de 25 argumentos a `VerletV5StepParams.forMorphology(...)` + `stepVerletV5(...)`.
+  - `HyphalPhysicsTest.java`: añadida prueba `stepVerletV5MatchesLegacyOverloadBitForBitAndRejectsNullParams` verificando igualdad exacta (`1.0E-9D`) contra la sobrecarga 25-arg y manejo seguro de `null`.
+- **Archivos / Símbolos:** `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`, `mycelial-hyphal-physics/SKILL.md`, 4 archivos sincronizados por `codemode_sync.py --sync` (`396 -> 397` JUnit).
+- **Verificación / Skills / Estado:** `validate_agent_skills.py` (`24` skills, `118` links) en verde; esperando resultado de Gradle. Skill actualizada: `mycelial-hyphal-physics`.
+
+## [2027-01-02 03:45] - Skill router references dedup, --stats CLI, CI test consolidation, and golden suite
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Ampliado `scripts/agy_skill_router.py`: `DIRECT_SKILL_DOC_RE` marca la skill como `seen` y registra `direct_read` al leer tanto `SKILL.md` como cualquier `references/*.md` dentro de su carpeta. Añadido `summarize_skill_metrics` y CLI `--stats` / `--stats --json` sobre `.agent-tmp/skill_router_metrics.jsonl` (cero cambios en las 99 herramientas MCP).
+  - Consolidadas todas las pruebas en `scripts/tests/test_agy_skill_router.py` (ejecutado por CI) y eliminado el duplicado `scripts/test_agy_skill_router.py`. Añadida suite golden bilingüe ES/EN (10 dominios), test de deduplicación en `references/*.md` y test de `--stats --json` con líneas corruptas y `unused_skills`.
+- **Archivos / Símbolos:** `scripts/agy_skill_router.py`, `scripts/tests/test_agy_skill_router.py`, eliminado `scripts/test_agy_skill_router.py`.
+- **Verificación / Skills / Estado:** `unittest` `14/14` OK (`0.436s`); `agy_skill_router.py --stats --json` OK (`18` eventos reales registrados); `validate_agent_skills.py` OK (`24` skills, `118` links, `codemode_sync` verde); `antislop_delivery_gate.py --base origin/main` PASS (`0` blockers, `0` warnings). Skills revisadas sin cambios adicionales. Pendiente merge de PR y CI post-merge.

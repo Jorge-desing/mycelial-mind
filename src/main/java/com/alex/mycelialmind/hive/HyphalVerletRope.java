@@ -644,6 +644,106 @@ public final class HyphalVerletRope {
                 0.0D);
     }
 
+    public record VerletV5StepParams(
+            Vec3 anchorA,
+            Vec3 anchorB,
+            boolean pinStart,
+            boolean pinEnd,
+            double restSegmentLen,
+            double gravity,
+            double damping,
+            double bendingStiffness,
+            @Nullable Vec3 windAccel,
+            double windPhase,
+            double windAmplitude,
+            int constraintIterations,
+            int substeps,
+            double stretchDamping,
+            float bolusPhase,
+            float bolusStrength,
+            float sporangialCharge,
+            double maxSegmentStretch,
+            double xpbdCompliance,
+            double xpbdBendingCompliance) {
+        public static VerletV5StepParams forMorphology(
+                @Nullable HyphalMorphology morphology,
+                float turgor,
+                boolean cauterized,
+                Vec3 anchorA,
+                Vec3 anchorB,
+                boolean pinStart,
+                boolean pinEnd,
+                double restSegmentLen,
+                double windPhase,
+                double baseWindAmplitude,
+                int substeps,
+                float bolusPhase,
+                float bolusStrength,
+                float sporangialCharge) {
+            HyphalMorphology safe = morphology != null ? morphology : HyphalMorphology.EXPLORATORY;
+            return new VerletV5StepParams(
+                    anchorA,
+                    anchorB,
+                    pinStart,
+                    pinEnd,
+                    restSegmentLen,
+                    effectiveGravityForMorphology(turgor, safe),
+                    DEFAULT_DAMPING,
+                    bendingStiffnessForMorphology(turgor, safe),
+                    Vec3.ZERO,
+                    windPhase,
+                    baseWindAmplitude * windScaleForMorphology(safe),
+                    constraintIterationsForTurgor(turgor),
+                    substeps,
+                    stretchDampingForMorphology(safe),
+                    bolusPhase,
+                    bolusStrength,
+                    sporangialCharge,
+                    DEFAULT_MAX_SEGMENT_STRETCH,
+                    computeXpbdCompliance(safe, turgor, cauterized),
+                    computeXpbdBendingCompliance(safe, turgor, cauterized));
+        }
+    }
+
+    /** Unified Verlet v5 solver entry point delegating to the 25-arg XPBD/Cosserat implementation. */
+    public static StepOutcome stepVerletV5(
+            Vec3[] pos,
+            Vec3[] prevPos,
+            @Nullable VerletV5StepParams params,
+            @Nullable SurfaceCollider surfaceCollider,
+            @Nullable FluidSampler fluidSampler,
+            @Nullable SolverWorkspace workspace) {
+        if (params == null) {
+            return new StepOutcome(false, false, false, 1.0D, 0, 0.0D, false);
+        }
+        return stepVerletAdvanced(
+                pos,
+                prevPos,
+                params.anchorA(),
+                params.anchorB(),
+                params.pinStart(),
+                params.pinEnd(),
+                params.restSegmentLen(),
+                params.gravity(),
+                params.damping(),
+                params.bendingStiffness(),
+                params.windAccel(),
+                params.windPhase(),
+                params.windAmplitude(),
+                params.constraintIterations(),
+                params.substeps(),
+                params.stretchDamping(),
+                surfaceCollider,
+                fluidSampler,
+                params.bolusPhase(),
+                params.bolusStrength(),
+                workspace,
+                params.sporangialCharge(),
+                params.maxSegmentStretch(),
+                params.xpbdCompliance(),
+                params.xpbdBendingCompliance());
+    }
+
     public static StepOutcome stepVerletAdvanced(
             Vec3[] pos,
             Vec3[] prevPos,

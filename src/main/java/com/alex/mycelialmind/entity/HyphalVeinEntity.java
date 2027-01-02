@@ -1212,32 +1212,28 @@ public class HyphalVeinEntity extends Entity {
         float sacCharge = (morph.isSporangial() && !isCauterized())
                 ? HyphalVerletRope.effectiveSporangialBreathingLoad(getSporangialCharge(), tickCount)
                 : 0.0F;
-        return HyphalVerletRope.stepVerletAdvanced(
-                verletPos,
-                verletPrevPos,
+        HyphalVerletRope.VerletV5StepParams params = HyphalVerletRope.VerletV5StepParams.forMorphology(
+                morph,
+                currentTurgor,
+                isCauterized(),
                 pA,
                 pB,
                 pinA,
                 pinB,
                 segLen,
-                HyphalVerletRope.effectiveGravityForMorphology(currentTurgor, morph),
-                HyphalVerletRope.DEFAULT_DAMPING,
-                HyphalVerletRope.bendingStiffnessForMorphology(currentTurgor, morph),
-                Vec3.ZERO,
                 phase,
-                cachedWindAmplitude * HyphalVerletRope.windScaleForMorphology(morph),
-                HyphalVerletRope.constraintIterationsForTurgor(currentTurgor),
+                cachedWindAmplitude,
                 substeps,
-                HyphalVerletRope.stretchDampingForMorphology(morph),
-                (x, y, z, out) -> resolveVoxelCollision(rootA, tipB, pinA, pinB, x, y, z, out),
-                this::sampleFluidAt,
                 getEffectiveBolusPhase(0.0F),
                 getBolusStrength(),
-                solverWorkspace,
-                sacCharge,
-                HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH,
-                HyphalVerletRope.computeXpbdCompliance(morph, currentTurgor, isCauterized()),
-                HyphalVerletRope.computeXpbdBendingCompliance(morph, currentTurgor, isCauterized()));
+                sacCharge);
+        return HyphalVerletRope.stepVerletV5(
+                verletPos,
+                verletPrevPos,
+                params,
+                (x, y, z, out) -> resolveVoxelCollision(rootA, tipB, pinA, pinB, x, y, z, out),
+                this::sampleFluidAt,
+                solverWorkspace);
     }
 
     private boolean resolveVoxelCollision(
