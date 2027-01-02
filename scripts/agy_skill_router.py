@@ -16,7 +16,10 @@ SKILLS_DIR = REPO_ROOT / ".agents" / "skills"
 MIN_SCORE = 2
 MAX_SKILLS = 3
 DEFAULT_METRICS_PATH = REPO_ROOT / ".agent-tmp" / "skill_router_metrics.jsonl"
-DIRECT_SKILL_MD_RE = re.compile(r"^\.agents/skills/([a-z0-9-]+)/SKILL\.md$", re.IGNORECASE)
+DIRECT_SKILL_DOC_RE = re.compile(
+    r"^\.agents/skills/([a-z0-9-]+)/(?:SKILL\.md|references/[a-z0-9._/-]+\.md)$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -695,7 +698,7 @@ def handle_pre_tool_use(payload: dict[str, Any], skills_dir: Path = SKILLS_DIR) 
     conv_id = str(payload.get("conversationId") or "default")
     state_path = _state_file(payload)
 
-    direct_match = DIRECT_SKILL_MD_RE.match(rel_path)
+    direct_match = DIRECT_SKILL_DOC_RE.match(rel_path)
     if direct_match and tool_name == "read_file":
         skill_name = direct_match.group(1)
         state, seen, pending_paths = _load_conv_state(state_path, conv_id)
@@ -776,7 +779,92 @@ def route_hook_payload(payload: dict[str, Any], skills_dir: Path = SKILLS_DIR) -
     }
 
 
-def main() -> int:
+def summarize_skill_metrics(
+    metrics_path: Path | None = None,
+    skills_dir: Path = SKILLS_DIR,
+) -> dict[str, Any]:
+    """Aggregate local JSONL skill telemetry across installed skills."""
+    target = _resolve_metrics_path(metrics_path) if metrics_path is None else metrics_path
+    counts: dict[str, dict[str, int]] = {}
+    total_events = 0
+    invalid_lines = 0
+
+    if target is not None and target.is_file():
+        for raw_line in target.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                invalid_lines += 1
+                continue
+            if not isinstance(entry, dict):
+                invalid_lines += 1
+                continue
+            skill = str(entry.get("skill") or "").strip()
+            event = str(entry.get("event") or "").strip()
+            if not skill or event not in ("injected", "direct_read"):
+                invalid_lines += 1
+                continue
+            bucket = counts.setdefault(skill, {"injected": 0, "direct_read": 0})
+            bucket[event] += 1
+            total_events += 1
+
+    all_skills = sorted(
+        p.name for p in skills_dir.iterdir() if p.is_dir() and (p / "SKILL.md").is_file()
+    ) if skills_dir.is_dir() else []
+
+    skills_summary = [
+        {
+            "skill": name,
+            "injected": bucket["injected"],
+            "direct_read": bucket["direct_read"],
+            "total": bucket["injected"] + bucket["direct_read"],
+        }
+        for name, bucket in counts.items()
+    ]
+    skills_summary.sort(key=lambda item: (-item["total"], item["skill"]))
+    unused_skills = [name for name in all_skills if name not in counts]
+
+    return {
+        "metrics_path": str(target) if target is not None else None,
+        "total_events": total_events,
+        "invalid_lines": invalid_lines,
+        "active_skills_count": len(skills_summary),
+        "unused_skills_count": len(unused_skills),
+        "skills": skills_summary,
+        "unused_skills": unused_skills,
+    }
+
+
+def _print_stats_table(summary: dict[str, Any]) -> None:
+    print(
+        f"Skill router telemetry: {summary['total_events']} event(s), "
+        f"{summary['active_skills_count']} active, {summary['unused_skills_count']} unused "
+        f"(path={summary['metrics_path']})"
+    )
+    if summary["invalid_lines"]:
+        print(f"Ignored invalid JSONL lines: {summary['invalid_lines']}")
+    if summary["skills"]:
+        print("skill                          injected  direct_read  total")
+        for row in summary["skills"]:
+            print(
+                f"{row['skill']:<30} {row['injected']:>8}  {row['direct_read']:>11}  {row['total']:>5}"
+            )
+    if summary["unused_skills"]:
+        print("Unused skills: " + ", ".join(summary["unused_skills"]))
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if "--stats" in args:
+        summary = summarize_skill_metrics()
+        if "--json" in args:
+            sys.stdout.write(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+        else:
+            _print_stats_table(summary)
+        return 0
     try:
         raw = sys.stdin.read()
         if not raw.strip():
