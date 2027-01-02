@@ -14,14 +14,43 @@ class MorphologySpec:
     gravity: float
     damping: float
     compliance: float
+    bending_compliance: float
     max_tension_ratio: float
 
 
 MORPHOLOGIES: tuple[MorphologySpec, ...] = (
-    MorphologySpec("EXPLORATORY", gravity=0.035, damping=0.94, compliance=0.0040, max_tension_ratio=1.45),
-    MorphologySpec("ARTERIAL", gravity=0.040, damping=0.92, compliance=0.0018, max_tension_ratio=1.75),
-    MorphologySpec("TENDON", gravity=0.030, damping=0.95, compliance=0.0003, max_tension_ratio=2.05),
-    MorphologySpec("SPORANGIAL", gravity=0.045, damping=0.93, compliance=0.0025, max_tension_ratio=1.55),
+    MorphologySpec(
+        "EXPLORATORY",
+        gravity=0.035,
+        damping=0.94,
+        compliance=0.0040,
+        bending_compliance=0.065,
+        max_tension_ratio=1.45,
+    ),
+    MorphologySpec(
+        "ARTERIAL",
+        gravity=0.040,
+        damping=0.92,
+        compliance=0.0018,
+        bending_compliance=0.020,
+        max_tension_ratio=1.75,
+    ),
+    MorphologySpec(
+        "TENDON",
+        gravity=0.030,
+        damping=0.95,
+        compliance=0.0003,
+        bending_compliance=0.008,
+        max_tension_ratio=2.05,
+    ),
+    MorphologySpec(
+        "SPORANGIAL",
+        gravity=0.045,
+        damping=0.93,
+        compliance=0.0025,
+        bending_compliance=0.035,
+        max_tension_ratio=1.55,
+    ),
 )
 
 
@@ -40,59 +69,116 @@ def simulate_xpbd_strand(
     iterations: int = 5,
     steps: int = 120,
     dt: float = 1.0,
+    substeps: int = 2,
+    max_segment_stretch: float = 1.45,
 ) -> dict[str, Any]:
-    """Run a pinned-ends 3D Verlet + XPBD distance-constraint simulation."""
+    """Run a pinned-ends 3D Verlet + XPBD distance and 2-hop bending simulation."""
     n = max(2, node_count)
     rest_total = span * slack
     seg_len = rest_total / (n - 1)
     pos = [[span * (i / (n - 1)), 0.0, 0.0] for i in range(n)]
     prev = [p[:] for p in pos]
     inv_mass = [0.0 if (i == 0 or i == n - 1) else (1.0 / (1.35 - 0.70 * (i / (n - 1)))) for i in range(n)]
-    alpha_tilde = spec.compliance / max(1.0e-6, dt * dt)
+    sub_count = max(1, substeps)
+    sub_dt = dt / sub_count
+    sub_dt_sq = max(1.0e-6, sub_dt * sub_dt)
+    alpha_tilde = spec.compliance / sub_dt_sq
+    bend_alpha_tilde = spec.bending_compliance / sub_dt_sq
+    sub_iters = max(iterations, n // 2)
+    min_chord = seg_len * 1.85
+    max_seg_len = seg_len * max_segment_stretch
     max_speed = 0.65
 
     max_strain = 1.0
     final_ke = 0.0
     for _ in range(steps):
-        for i in range(1, n - 1):
-            vx = (pos[i][0] - prev[i][0]) * spec.damping
-            vy = (pos[i][1] - prev[i][1]) * spec.damping
-            vz = (pos[i][2] - prev[i][2]) * spec.damping
-            speed = math.sqrt(vx * vx + vy * vy + vz * vz)
-            if speed > max_speed:
-                scale = max_speed / speed
-                vx *= scale
-                vy *= scale
-                vz *= scale
-            prev[i][0], prev[i][1], prev[i][2] = pos[i][0], pos[i][1], pos[i][2]
-            pos[i][0] += vx
-            pos[i][1] += vy - spec.gravity * dt * dt
-            pos[i][2] += vz
+        for _ in range(sub_count):
+            for i in range(1, n - 1):
+                vx = (pos[i][0] - prev[i][0]) * (spec.damping**sub_dt)
+                vy = (pos[i][1] - prev[i][1]) * (spec.damping**sub_dt)
+                vz = (pos[i][2] - prev[i][2]) * (spec.damping**sub_dt)
+                speed = math.sqrt(vx * vx + vy * vy + vz * vz)
+                if speed > max_speed:
+                    scale = max_speed / speed
+                    vx *= scale
+                    vy *= scale
+                    vz *= scale
+                prev[i][0], prev[i][1], prev[i][2] = pos[i][0], pos[i][1], pos[i][2]
+                pos[i][0] += vx
+                pos[i][1] += vy - spec.gravity * sub_dt_sq
+                pos[i][2] += vz
 
-        lambdas = [0.0] * (n - 1)
-        for it in range(iterations):
-            indices = range(n - 1) if (it % 2 == 0) else range(n - 2, -1, -1)
-            for i in indices:
-                w1 = inv_mass[i]
-                w2 = inv_mass[i + 1]
-                w_sum = w1 + w2
-                if w_sum <= 0.0:
-                    continue
-                d = _dist(pos[i], pos[i + 1])
-                if d < 1.0e-6:
-                    continue
-                c = d - seg_len
-                dl = (-c - alpha_tilde * lambdas[i]) / (w_sum + alpha_tilde)
-                lambdas[i] += dl
-                nx = (pos[i + 1][0] - pos[i][0]) / d
-                ny = (pos[i + 1][1] - pos[i][1]) / d
-                nz = (pos[i + 1][2] - pos[i][2]) / d
-                pos[i][0] -= w1 * dl * nx
-                pos[i][1] -= w1 * dl * ny
-                pos[i][2] -= w1 * dl * nz
-                pos[i + 1][0] += w2 * dl * nx
-                pos[i + 1][1] += w2 * dl * ny
-                pos[i + 1][2] += w2 * dl * nz
+            lambdas = [0.0] * (n - 1)
+            bend_lambdas = [0.0] * max(0, n - 2)
+            for it in range(sub_iters):
+                indices = range(n - 1) if (it % 2 == 0) else range(n - 2, -1, -1)
+                for i in indices:
+                    w1 = inv_mass[i]
+                    w2 = inv_mass[i + 1]
+                    w_sum = w1 + w2
+                    if w_sum <= 0.0:
+                        continue
+                    d = _dist(pos[i], pos[i + 1])
+                    if d < 1.0e-6:
+                        continue
+                    c = d - seg_len
+                    dl = (-c - alpha_tilde * lambdas[i]) / (w_sum + alpha_tilde)
+                    lambdas[i] += dl
+                    nx = (pos[i + 1][0] - pos[i][0]) / d
+                    ny = (pos[i + 1][1] - pos[i][1]) / d
+                    nz = (pos[i + 1][2] - pos[i][2]) / d
+                    pos[i][0] -= w1 * dl * nx
+                    pos[i][1] -= w1 * dl * ny
+                    pos[i][2] -= w1 * dl * nz
+                    pos[i + 1][0] += w2 * dl * nx
+                    pos[i + 1][1] += w2 * dl * ny
+                    pos[i + 1][2] += w2 * dl * nz
+
+                if n >= 3 and bend_alpha_tilde > 0.0:
+                    bend_indices = range(n - 2) if (it % 2 == 0) else range(n - 3, -1, -1)
+                    for i in bend_indices:
+                        w1 = inv_mass[i]
+                        w2 = inv_mass[i + 2]
+                        w_sum = w1 + w2
+                        if w_sum <= 0.0:
+                            continue
+                        d = _dist(pos[i], pos[i + 2])
+                        if d >= min_chord or d < 1.0e-6:
+                            continue
+                        c = d - min_chord
+                        dl = (-c - bend_alpha_tilde * bend_lambdas[i]) / (w_sum + bend_alpha_tilde)
+                        bend_lambdas[i] += dl
+                        nx = (pos[i + 2][0] - pos[i][0]) / d
+                        ny = (pos[i + 2][1] - pos[i][1]) / d
+                        nz = (pos[i + 2][2] - pos[i][2]) / d
+                        pos[i][0] -= w1 * dl * nx
+                        pos[i][1] -= w1 * dl * ny
+                        pos[i][2] -= w1 * dl * nz
+                        pos[i + 2][0] += w2 * dl * nx
+                        pos[i + 2][1] += w2 * dl * ny
+                        pos[i + 2][2] += w2 * dl * nz
+
+            for pass_idx in range(2):
+                clamp_indices = range(n - 1) if (pass_idx % 2 == 0) else range(n - 2, -1, -1)
+                for i in clamp_indices:
+                    w1 = inv_mass[i]
+                    w2 = inv_mass[i + 1]
+                    w_sum = w1 + w2
+                    if w_sum <= 0.0:
+                        continue
+                    d = _dist(pos[i], pos[i + 1])
+                    if d <= max_seg_len or d < 1.0e-6:
+                        continue
+                    diff = (d - max_seg_len) / d
+                    nx = (pos[i + 1][0] - pos[i][0]) * diff / w_sum
+                    ny = (pos[i + 1][1] - pos[i][1]) * diff / w_sum
+                    nz = (pos[i + 1][2] - pos[i][2]) * diff / w_sum
+                    pos[i][0] += w1 * nx
+                    pos[i][1] += w1 * ny
+                    pos[i][2] += w1 * nz
+                    pos[i + 1][0] -= w2 * nx
+                    pos[i + 1][1] -= w2 * ny
+                    pos[i + 1][2] -= w2 * nz
 
         final_ke = 0.0
         for i in range(1, n - 1):
@@ -158,13 +244,29 @@ def run_pyelastica_reference(span: float = 4.0) -> dict[str, Any]:
     }
 
 
+def sweep_node_counts(node_counts: tuple[int, ...] = (4, 9, 16, 32)) -> list[dict[str, Any]]:
+    """Verify XPBD distance + bending stability across node counts for every morphology."""
+    sweep: list[dict[str, Any]] = []
+    for n in node_counts:
+        for spec in MORPHOLOGIES:
+            res = simulate_xpbd_strand(spec, node_count=n)
+            res["node_count"] = n
+            sweep.append(res)
+    return sweep
+
+
 def main() -> int:
     results = [simulate_xpbd_strand(spec) for spec in MORPHOLOGIES]
+    sweep = sweep_node_counts()
     cosserat = run_pyelastica_reference()
     report = {
         "xpbd_morphologies": results,
+        "node_count_sweep_stable": all(r["stable"] for r in sweep),
+        "node_count_sweep_count": len(sweep),
         "pyelastica_reference": cosserat,
-        "all_stable": all(r["stable"] for r in results) and cosserat.get("finite", True),
+        "all_stable": all(r["stable"] for r in results)
+        and all(r["stable"] for r in sweep)
+        and cosserat.get("finite", True),
     }
     print(json.dumps(report, indent=2))
     return 0 if report["all_stable"] else 1

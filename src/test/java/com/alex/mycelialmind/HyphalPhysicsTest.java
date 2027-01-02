@@ -763,6 +763,83 @@ class HyphalPhysicsTest {
     }
 
     @Test
+    void xpbdBendingComplianceAndPassStraightenKinksAndStabilizeMorphologies() {
+        double bTendon = HyphalVerletRope.computeXpbdBendingCompliance(HyphalMorphology.TENDON, 0.5F, false);
+        double bArterial = HyphalVerletRope.computeXpbdBendingCompliance(HyphalMorphology.ARTERIAL, 0.5F, false);
+        double bSporangial = HyphalVerletRope.computeXpbdBendingCompliance(HyphalMorphology.SPORANGIAL, 0.5F, false);
+        double bExploratory = HyphalVerletRope.computeXpbdBendingCompliance(HyphalMorphology.EXPLORATORY, 0.5F, false);
+
+        assertTrue(bTendon < bArterial && bArterial < bSporangial && bSporangial < bExploratory);
+        assertTrue(HyphalVerletRope.computeXpbdBendingCompliance(HyphalMorphology.TENDON, 1.0F, false)
+                < HyphalVerletRope.computeXpbdBendingCompliance(HyphalMorphology.TENDON, 0.0F, false));
+        assertTrue(
+                HyphalVerletRope.computeXpbdBendingCompliance(HyphalMorphology.EXPLORATORY, 0.5F, true) < bExploratory);
+
+        // Pinned outer nodes must not move
+        double[] ppx = {0.0D, 0.5D, 1.0D};
+        double[] ppy = {0.0D, 0.8D, 0.0D};
+        double[] ppz = {0.0D, 0.0D, 0.0D};
+        double[] pinnedMass = {0.0D, 1.0D, 0.0D};
+        double[] pLambdas = {0.0D};
+        HyphalVerletRope.solveXpbdBendingPass(ppx, ppy, ppz, pinnedMass, pLambdas, 3, 1.85D, 0.02D, false);
+        assertEquals(0.0D, ppx[0], 1.0E-9D);
+        assertEquals(1.0D, ppx[2], 1.0E-9D);
+
+        // Unpinned outer nodes of a sharp kink must spread apart toward minChord
+        double[] px = {0.0D, 0.5D, 1.0D};
+        double[] py = {0.0D, 0.8D, 0.0D};
+        double[] pz = {0.0D, 0.0D, 0.0D};
+        double[] freeMass = {1.0D, 1.0D, 1.0D};
+        double[] lambdas = {0.0D};
+        double chordBefore = Math.hypot(px[2] - px[0], py[2] - py[0]);
+        HyphalVerletRope.solveXpbdBendingPass(px, py, pz, freeMass, lambdas, 3, 1.85D, 0.02D, false);
+        double chordAfter = Math.hypot(px[2] - px[0], py[2] - py[0]);
+        assertTrue(chordAfter > chordBefore, "XPBD bending pass must spread sharp kink outer nodes apart");
+
+        Vec3 a = new Vec3(0.0D, 5.0D, 0.0D);
+        Vec3 b = new Vec3(4.0D, 5.0D, 0.0D);
+        var ws = new HyphalVerletRope.SolverWorkspace();
+        for (HyphalMorphology morph : HyphalMorphology.VALUES) {
+            Vec3[] pos = HyphalVerletRope.initCatenary(a, b, 9, 4.32D);
+            Vec3[] prev = pos.clone();
+            double compliance = HyphalVerletRope.computeXpbdCompliance(morph, 0.75F, false);
+            double bendCompliance = HyphalVerletRope.computeXpbdBendingCompliance(morph, 0.75F, false);
+            HyphalVerletRope.StepOutcome outcome = null;
+            for (int tick = 0; tick < 60; tick++) {
+                outcome = HyphalVerletRope.stepVerletAdvanced(
+                        pos,
+                        prev,
+                        a,
+                        b,
+                        true,
+                        true,
+                        4.32D / 8.0D,
+                        HyphalVerletRope.effectiveGravityForMorphology(0.75F, morph),
+                        HyphalVerletRope.DEFAULT_DAMPING,
+                        HyphalVerletRope.bendingStiffnessForMorphology(0.75F, morph),
+                        Vec3.ZERO,
+                        tick * 0.08D,
+                        0.0D,
+                        5,
+                        2,
+                        HyphalVerletRope.stretchDampingForMorphology(morph),
+                        null,
+                        null,
+                        -1.0F,
+                        0.0F,
+                        ws,
+                        0.0F,
+                        HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH,
+                        compliance,
+                        bendCompliance);
+            }
+            assertNotNull(outcome);
+            assertTrue(Double.isFinite(outcome.kineticEnergy()));
+            assertTrue(outcome.maxSegmentStrain() <= morph.maxTensionRatio());
+        }
+    }
+
+    @Test
     void morphologyHysteresisPreventsSingleTickFlickerAndSupportsImmediateSwitch() {
         var first = HyphalPhysics.stepMorphologyHysteresis(
                 HyphalMorphology.EXPLORATORY, null, 0, HyphalMorphology.TENDON, false);

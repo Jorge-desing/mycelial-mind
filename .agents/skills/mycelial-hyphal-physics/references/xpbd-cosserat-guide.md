@@ -26,12 +26,14 @@ $$\Delta \lambda = \frac{-C(\mathbf{x}) - \tilde{\alpha} \lambda}{w_i + w_j + \t
 
 ### Mapeo conceptual hacia `HyphalMorphology`
 
-| Morfología | Parámetro clave actual | Interpretación XPBD / Cosserat |
-| --- | --- | --- |
-| `EXPLORATORY` | `maxTensionRatio = 1.45`, `growthIntervalFactor = 0.75` | Alta *compliance* de flexión (látigo fino sensible al viento y contacto). |
-| `ARTERIAL` | `maxTensionRatio = 1.75`, `bareDragBase = 0.74` | Núcleo más pesado con onda peristáltica local en radio. |
-| `TENDON` | `maxTensionRatio = 2.05`, `bareDragBase = 0.56` | Baja *compliance* de estiramiento (casi inextensible, almacena energía para latigazo). |
-| `SPORANGIAL` | `maxTensionRatio = 1.55`, `SPORANGIAL_MATURATION_STEP = 0.005` | Masa localizada creciente en nodos centrales según `sporangialCharge`. |
+| Morfología | `xpbdCompliance` | `xpbdBendingCompliance` | Interpretación XPBD / Cosserat |
+| --- | --- | --- | --- |
+| `EXPLORATORY` | `0.0040` | `0.065` | Alta *compliance* de estiramiento y flexión (látigo fino sensible al viento y contacto). |
+| `ARTERIAL` | `0.0018` | `0.020` | Rigidez intermedia con onda peristáltica local en radio. |
+| `TENDON` | `0.0003` | `0.008` | Baja *compliance* axial y de flexión (casi inextensible, almacena energía para latigazo). |
+| `SPORANGIAL` | `0.0025` | `0.035` | Compliance medio-suave con masa localizada creciente según `sporangialCharge`. |
+
+Ambas compliances se modulan dinámicamente en `HyphalVerletRope` (`computeXpbdCompliance` y `computeXpbdBendingCompliance`) por turgencia (`1.35 - 0.65 * turgor`) y cauterización (`* 0.55`). El paso unilateral de flexión 2-hop (`solveXpbdBendingPass`) usa `xpbdBendLambdas` en `SolverWorkspace` (zero-GC) y se activa vía la sobrecarga de 25 argumentos de `stepVerletAdvanced` (los callers de 23/24 argumentos conservan el doblado ad-hoc por retrocompatibilidad).
 
 ## 3. Checklist al Portar Fórmulas a Java 21
 

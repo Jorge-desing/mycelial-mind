@@ -1185,7 +1185,8 @@ public class HyphalVeinEntity extends Entity {
                 solverWorkspace,
                 sacCharge,
                 HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH,
-                HyphalVerletRope.computeXpbdCompliance(morph, currentTurgor, isCauterized()));
+                HyphalVerletRope.computeXpbdCompliance(morph, currentTurgor, isCauterized()),
+                HyphalVerletRope.computeXpbdBendingCompliance(morph, currentTurgor, isCauterized()));
     }
 
     private boolean resolveVoxelCollision(

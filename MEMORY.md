@@ -606,3 +606,12 @@
   - Cableada la compliance dinamica en `HyphalVeinEntity.stepRopeVerlet` y añadida cobertura JUnit `xpbdComplianceAndSegmentPassStabilizeMorphologies` en `HyphalPhysicsTest`.
 - **Archivos / Símbolos:** `HyphalMorphology.java`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`, `.agents/skills/mycelial-hyphal-physics/SKILL.md`.
 - **Verificación / Skills / Estado:** Local: `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `@GameTest` aislado `hyphal_verlet_filament`, `hyphal_physics_lab.py` (`all_stable: true`, `PyElastica CosseratRod` `finite: true`), `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-hyphal-physics`.
+
+## [2027-01-01 19:50] - XPBD 2-hop bending zero-GC y calibracion de barrido n=4..32 en PyElastica lab
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Ampliado `scripts/hyphal_physics_lab.py` con `bending_compliance`, flexión XPBD unilateral 2-hop, `substeps=2`, `sub_iters=max(iterations, n // 2)`, strain-limiting `1.45x` y barrido `sweep_node_counts` (`n=4, 9, 16, 32`) junto a la referencia `PyElastica CosseratRod` (`node_count_sweep_stable: true`, `16/16`, `all_stable: true`).
+  - Añadido `xpbdBendingCompliance()` en `HyphalMorphology` (`EXPLORATORY=0.065`, `ARTERIAL=0.020`, `TENDON=0.008`, `SPORANGIAL=0.035`).
+  - Implementado `xpbdBendLambdas` en `SolverWorkspace`, `computeXpbdBendingCompliance`, `solveXpbdBendingPass` y sobrecarga opt-in de 25 argumentos en `HyphalVerletRope.stepVerletAdvanced` (conservando compatibilidad 23/24-arg), cableada en `HyphalVeinEntity.stepRopeVerlet`.
+- **Archivos / Símbolos:** `.agents/skills/mycelial-hyphal-physics/{SKILL.md,references/xpbd-cosserat-guide.md,scripts/hyphal_physics_lab.py}`, `HyphalMorphology.java`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`.
+- **Verificación / Skills / Estado:** Local: `hyphal_physics_lab.py` (`all_stable: true`, `16/16`), `spotlessApply`, `pmdTest`, `HyphalPhysicsTest` (`xpbdBendingComplianceAndPassStraightenKinksAndStabilizeMorphologies`), `@GameTest` aislado `hyphal_verlet_filament`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-hyphal-physics` y docs CodeMode sincronizados.
