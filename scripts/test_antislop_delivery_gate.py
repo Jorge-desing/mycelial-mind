@@ -174,6 +174,20 @@ class AntislopDeliveryGateTests(unittest.TestCase):
         self.assertEqual(report["warning_count"], 0)
         self.assertIn("docs/user guide.md", report["surfaces"]["changed_files"])
 
+    def test_quoted_copywriting_path_with_spaces_is_still_blocked(self) -> None:
+        diff_text = (
+            'diff --git "a/docs/user guide.md" "b/docs/user guide.md"\n'
+            "index 1111111..2222222 100644\n"
+            '--- "a/docs/user guide.md"\n'
+            '+++ "b/docs/user guide.md"\n'
+            "@@ -1 +1 @@\n"
+            "+Fast \u2014 broken rule\n"
+        )
+        report = antislop_delivery_gate.evaluate_diff_text(diff_text, REPO_ROOT)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertEqual(report["blockers"][0]["file"], "docs/user guide.md")
+        self.assertEqual(report["blockers"][0]["rule"], "em_dash_copywriting")
+
     def test_collect_diff_falls_back_to_two_dot_when_merge_base_missing(self) -> None:
         with patch.object(antislop_delivery_gate.deslop_check, "_resolve_base_ref", return_value="deadbeef"):
             calls: list[list[str]] = []

@@ -678,3 +678,12 @@
   - `.github/workflows/verify.yml` y `scripts/git_hook_runner.py`: `automation-config` ahora usa `fetch-depth: 2` y el SHA exacto (`pull_request.base.sha` o `github.event.before`) para no evaluar diffs vacios en CI, y `git_hook_runner.py` omite el re-escaneo redundante de `_run_advisory_deslop_check` cuando el Delivery Gate ya evaluo `diff_text`.
 - **Archivos / Símbolos:** `scripts/antislop_delivery_gate.py`, `scripts/test_antislop_delivery_gate.py`, `scripts/antigravity_deslop_hook.py`, `scripts/test_antigravity_deslop_hook.py`, `scripts/git_hook_runner.py`, `.github/workflows/verify.yml`.
 - **Verificación / Skills / Estado:** `py_compile` + `unittest` `27/27` OK. Skills revisadas: `antislop` y `deslop` siguen alineadas sin cambios adicionales. Pendiente commit, push y CI.
+
+## [2027-01-02 03:33] - Antislop Delivery Gate incondicional en CI y fix de rutas entrecomilladas
+- **Tipo:** `CORRECCIÓN`
+- **Resumen:**
+  - `scripts/deslop_check.py`: `_parse_added_lines` ahora desentrecomilla rutas `+++ "b/..."` con espacios para no omitir silenciosamente violaciones `R-02`/`R-16`/slop en archivos con espacios en el nombre.
+  - `.github/workflows/verify.yml`: se movio `Run Antislop Delivery Gate` a su propio job dedicado e incondicional `antislop-gate` (sin filtro `automation == 'true'`, `fetch-depth: 2` y resumen en `$GITHUB_STEP_SUMMARY`) para que corra en el 100% de PRs y pushes, incluidos cambios puros de Java, `lang/*.json`, `docs/` o datos.
+  - `scripts/test_antislop_delivery_gate.py`: se agrego `test_quoted_copywriting_path_with_spaces_is_still_blocked`.
+- **Archivos / Símbolos:** `scripts/deslop_check.py`, `.github/workflows/verify.yml`, `scripts/test_antislop_delivery_gate.py`.
+- **Verificación / Skills / Estado:** `py_compile` + `unittest` `28/28` OK. Skills revisadas: `antislop` y `deslop` vigentes sin cambios necesarios. Pendiente commit, push y validacion de CI.

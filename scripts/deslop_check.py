@@ -285,6 +285,8 @@ def _parse_added_lines(diff_text: str) -> dict[str, list[tuple[int, str]]]:
             continue
         if raw_line.startswith("+++ "):
             target = raw_line[4:].strip()
+            if len(target) >= 2 and target[0] == '"' and target[-1] == '"':
+                target = target[1:-1].replace('\\"', '"').replace("\\\\", "\\")
             if target == "/dev/null":
                 current_file = None
             else:
