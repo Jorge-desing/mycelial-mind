@@ -27,6 +27,8 @@ public final class HyphalVerletRope {
     public static final double MAX_NODE_SPEED = 0.65D;
     public static final int MAX_ADAPTIVE_SUB_ITERATIONS = 16;
     public static final double SWEPT_COLLISION_THRESHOLD_SQ = 0.35D * 0.35D;
+    public static final double QUARTER_COLLISION_SEG_THRESHOLD = 0.75D;
+    public static final double QUADRATIC_AIR_DRAG_COEFF = 0.14D;
     public static final double PRIMED_TENDON_REST_LENGTH_FACTOR = 0.92D;
     public static final double EXPLORATORY_TROPIC_CURL_STRENGTH = 0.018D;
     public static final float MAX_COSSERAT_TWIST_RAD = 2.4F;
@@ -913,7 +915,12 @@ public final class HyphalVerletRope {
                         vx *= scale;
                         vy *= scale;
                         vz *= scale;
+                        speedSq = maxSubSpeedSq;
                     }
+                    double dragScale = quadraticAirDragScale(speedSq, dt);
+                    vx *= dragScale;
+                    vy *= dragScale;
+                    vz *= dragScale;
 
                     double localGravity = gravity;
                     if (hasBolus) {
@@ -1084,26 +1091,16 @@ public final class HyphalVerletRope {
                         }
                     }
                     for (int i = 0; i < n - 1; i++) {
-                        double wSum = invMass[i] + invMass[i + 1];
-                        if (wSum <= 0.0D) {
-                            continue;
-                        }
-                        double mx = (px[i] + px[i + 1]) * 0.5D;
-                        double my = (py[i] + py[i + 1]) * 0.5D;
-                        double mz = (pz[i] + pz[i + 1]) * 0.5D;
-                        if (surfaceCollider.resolve(mx, my, mz, colOut)) {
-                            double dx = (colOut[0] - mx) * 1.15D;
-                            double dy = (colOut[1] - my) * 1.15D;
-                            double dz = (colOut[2] - mz) * 1.15D;
-                            double wA = invMass[i] / wSum;
-                            double wB = invMass[i + 1] / wSum;
-                            px[i] += dx * wA;
-                            py[i] += dy * wA;
-                            pz[i] += dz * wA;
-                            px[i + 1] += dx * wB;
-                            py[i + 1] += dy * wB;
-                            pz[i + 1] += dz * wB;
+                        if (resolveSegmentSampleCollision(px, py, pz, invMass, i, 0.5D, surfaceCollider, colOut)) {
                             touchedSolid = true;
+                        }
+                        if (safeSeg > QUARTER_COLLISION_SEG_THRESHOLD) {
+                            if (resolveSegmentSampleCollision(px, py, pz, invMass, i, 0.25D, surfaceCollider, colOut)) {
+                                touchedSolid = true;
+                            }
+                            if (resolveSegmentSampleCollision(px, py, pz, invMass, i, 0.75D, surfaceCollider, colOut)) {
+                                touchedSolid = true;
+                            }
                         }
                     }
                 }
@@ -1255,6 +1252,57 @@ public final class HyphalVerletRope {
         double kineticEnergy = unpinnedCount > 0 ? keSum / unpinnedCount : 0.0D;
         return new StepOutcome(
                 touchedSolid, inFluid, inHazardFluid, maxStrain, maxStrainIdx, kineticEnergy, tipTouchedSolid);
+    }
+
+    /** Smooth quadratic air-drag damping factor that tames whiplash while preserving slow sway. */
+    public static double quadraticAirDragScale(double speedSq, double dt) {
+        if (!Double.isFinite(speedSq) || speedSq <= 1.0E-8D || !Double.isFinite(dt) || dt <= 0.0D) {
+            return 1.0D;
+        }
+        double speed = Math.sqrt(speedSq);
+        return 1.0D / (1.0D + QUADRATIC_AIR_DRAG_COEFF * speed * dt);
+    }
+
+    private static boolean resolveSegmentSampleCollision(
+            double[] px,
+            double[] py,
+            double[] pz,
+            double[] invMass,
+            int i,
+            double t,
+            SurfaceCollider surfaceCollider,
+            double[] colOut) {
+        int next = i + 1;
+        double wSum = invMass[i] + invMass[next];
+        if (wSum <= 0.0D) {
+            return false;
+        }
+        double sx = px[i] + (px[next] - px[i]) * t;
+        double sy = py[i] + (py[next] - py[i]) * t;
+        double sz = pz[i] + (pz[next] - pz[i]) * t;
+        if (!surfaceCollider.resolve(sx, sy, sz, colOut)) {
+            return false;
+        }
+        double dx = (colOut[0] - sx) * 1.15D;
+        double dy = (colOut[1] - sy) * 1.15D;
+        double dz = (colOut[2] - sz) * 1.15D;
+        double wA = invMass[i] * (1.0D - t);
+        double wB = invMass[next] * t;
+        double wTotal = wA + wB;
+        if (wTotal <= 1.0E-9D) {
+            wA = invMass[i] / wSum;
+            wB = invMass[next] / wSum;
+        } else {
+            wA /= wTotal;
+            wB /= wTotal;
+        }
+        px[i] += dx * wA;
+        py[i] += dy * wA;
+        pz[i] += dz * wA;
+        px[next] += dx * wB;
+        py[next] += dy * wB;
+        pz[next] += dz * wB;
+        return true;
     }
 
     /**

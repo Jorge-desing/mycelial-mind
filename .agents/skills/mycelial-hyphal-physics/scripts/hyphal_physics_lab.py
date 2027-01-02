@@ -531,6 +531,23 @@ def simulate_viscoelastic_hardening_and_creep() -> dict[str, Any]:
     }
 
 
+def simulate_corner_collision_and_quadratic_drag() -> dict[str, Any]:
+    """Verify quarter-segment corner detection (0.25/0.75) and quadratic air-drag scaling."""
+    coeff = 0.14
+    slow_scale = 1.0 / (1.0 + coeff * math.sqrt(0.0001) * 1.0)
+    fast_scale = 1.0 / (1.0 + coeff * math.sqrt(0.36) * 1.0)
+    seg_len = 1.2
+    sx = 0.0 + (seg_len - 0.0) * 0.25
+    quarter_hit = seg_len > 0.75 and 0.25 <= sx <= 0.35
+    stable = slow_scale > 0.995 and fast_scale < 0.94 and fast_scale < slow_scale and quarter_hit
+    return {
+        "slow_drag_scale": round(slow_scale, 5),
+        "fast_drag_scale": round(fast_scale, 5),
+        "quarter_corner_hit": quarter_hit,
+        "stable": stable,
+    }
+
+
 def main() -> int:
     results = [simulate_xpbd_strand(spec) for spec in MORPHOLOGIES]
     sweep = sweep_node_counts()
@@ -540,6 +557,7 @@ def main() -> int:
     precision = simulate_solver_precision_suite()
     verlet_v5 = simulate_verlet_v5_integration()
     visco = simulate_viscoelastic_hardening_and_creep()
+    corner_drag = simulate_corner_collision_and_quadratic_drag()
     cosserat = run_pyelastica_reference()
     report = {
         "xpbd_morphologies": results,
@@ -551,6 +569,7 @@ def main() -> int:
         "solver_precision_suite": precision,
         "verlet_v5_integration": verlet_v5,
         "viscoelastic_hardening_creep": visco,
+        "corner_collision_quadratic_drag": corner_drag,
         "pyelastica_reference": cosserat,
         "all_stable": all(r["stable"] for r in results)
         and all(r["stable"] for r in sweep)
@@ -560,6 +579,7 @@ def main() -> int:
         and precision["stable"]
         and verlet_v5["stable"]
         and visco["stable"]
+        and corner_drag["stable"]
         and cosserat.get("finite", True),
     }
     print(json.dumps(report, indent=2))

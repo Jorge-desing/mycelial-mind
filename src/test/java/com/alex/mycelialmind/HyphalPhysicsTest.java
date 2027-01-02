@@ -1613,4 +1613,50 @@ class HyphalPhysicsTest {
         double creepComp = HyphalVerletRope.computeHardenedXpbdCompliance(HyphalMorphology.ARTERIAL, 0.75F, true, h);
         assertTrue(creepComp > baseCaut, "Cauterized strands must exhibit brittle creep compliance increase");
     }
+
+    @Test
+    void quarterSegmentCollisionStopsCornerClippingAndQuadraticDragDampsHighSpeedMoreThanSlow() {
+        double slowScale = HyphalVerletRope.quadraticAirDragScale(0.0001D, 1.0D);
+        double fastScale = HyphalVerletRope.quadraticAirDragScale(0.36D, 1.0D);
+        assertTrue(slowScale > 0.995D, "Slow natural sway must stay nearly undamped");
+        assertTrue(fastScale < 0.94D, "High-speed whiplash must receive stronger quadratic air drag");
+        assertTrue(fastScale < slowScale);
+
+        Vec3 anchorA = new Vec3(0.0D, 5.0D, 0.0D);
+        Vec3 anchorB = new Vec3(2.4D, 5.0D, 0.0D);
+        Vec3[] pos = new Vec3[] {anchorA, new Vec3(1.2D, 5.0D, 0.0D), anchorB};
+        Vec3[] prev = pos.clone();
+        // Corner obstacle placed strictly on the quarter sample (t=0.25 -> x=0.30), missing nodes and midpoint (0.60)
+        HyphalVerletRope.SurfaceCollider quarterCorner = (x, y, z, out) -> {
+            if (x >= 0.25D && x <= 0.35D && y >= 4.9D && y <= 5.1D) {
+                out[0] = x;
+                out[1] = 5.25D;
+                out[2] = z;
+                out[3] = 0.2D;
+                return true;
+            }
+            return false;
+        };
+        HyphalVerletRope.VerletV5StepParams params = HyphalVerletRope.VerletV5StepParams.forMorphology(
+                HyphalMorphology.EXPLORATORY,
+                0.75F,
+                false,
+                anchorA,
+                anchorB,
+                true,
+                true,
+                1.2D,
+                0.0D,
+                0.0D,
+                1,
+                -1.0F,
+                0.0F,
+                0.0F);
+        HyphalVerletRope.StepOutcome outcome = HyphalVerletRope.stepVerletV5(
+                pos, prev, params, quarterCorner, null, new HyphalVerletRope.SolverWorkspace());
+        assertTrue(
+                outcome.touchedSolid(),
+                "Quarter-segment sampling (0.25/0.75) must catch corner blocks on segments longer than 0.75");
+        assertTrue(pos[1].y > 5.0D, "Corner collision impulse must deflect the free interior node upward");
+    }
 }

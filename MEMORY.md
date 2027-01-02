@@ -759,3 +759,11 @@
   - `HyphalPhysicsTest.java`: añadida prueba `viscoelasticWorkHardeningStiffensUnderLoadRelaxesAtRestAndCreepsWhenCauterized`.
 - **Archivos / Símbolos:** `hyphal_physics_lab.py`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`, `mycelial-hyphal-physics/SKILL.md`, 4 archivos sincronizados por `codemode_sync.py --sync` (`397 -> 398` JUnit).
 - **Verificación / Skills / Estado:** `hyphal_physics_lab.py` (`all_stable: true`), `validate_agent_skills.py` (`24` skills, `118` links); esperando resultado de Gradle. Skill actualizada: `mycelial-hyphal-physics`.
+
+## [2027-01-02 05:14] — Colisión en cuartos de segmento (0.25/0.75) y arrastre aerodinámico cuadrático
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - `HyphalVerletRope.java`: añadidos `QUARTER_COLLISION_SEG_THRESHOLD = 0.75D`, `QUADRATIC_AIR_DRAG_COEFF = 0.14D`, `quadraticAirDragScale(speedSq, dt)` (amortigua latigazos rápidos tras corte sin frenar el balanceo lento) y helper cero-GC `resolveSegmentSampleCollision` (muestrea `0.5` siempre y `0.25`/`0.75` cuando `safeSeg > 0.75D` con pesos por proximidad e `invMass`).
+  - `HyphalPhysicsTest.java` y `hyphal_physics_lab.py`: añadida `quarterSegmentCollisionStopsCornerClippingAndQuadraticDragDampsHighSpeedMoreThanSlow` y `simulate_corner_collision_and_quadratic_drag()` (`slow_drag_scale=0.9986`, `fast_drag_scale=0.92251`, `quarter_corner_hit=true`, `all_stable=true`).
+- **Archivos / Símbolos:** `HyphalVerletRope.java`, `HyphalPhysicsTest.java`, `hyphal_physics_lab.py`, `mycelial-hyphal-physics/SKILL.md`, 4 archivos sincronizados por `codemode_sync.py --sync` (`398 -> 399` JUnit).
+- **Verificación / Skills / Estado:** `hyphal_physics_lab.py` (`all_stable: true`), `validate_agent_skills.py` (`24` skills, `118` links) en verde; esperando resultado de Gradle. Skill actualizada: `mycelial-hyphal-physics`.
