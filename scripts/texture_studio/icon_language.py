@@ -130,7 +130,7 @@ class IconCanvas:
         self.emissive = np.zeros((size, size), dtype=bool)
         self.grain = toroidal_value_noise(size, size, 4, 4, seed=seed).astype(np.float32)
 
-    # -- painting -----------------------------------------------------------
+    # Painting
     def paint(
         self,
         sdf: np.ndarray,
@@ -197,7 +197,7 @@ class IconCanvas:
             self.ramp = np.where(region, _index(RAMP_NAMES, ramp, "ramp"), self.ramp)
         return self
 
-    # -- output -------------------------------------------------------------
+    # Output
     def finish(self, dither: float = 0.0) -> np.ndarray:
         """Composite the icon as flat pixel-art bands: tone -> ramp index, plus edge light/shadow."""
         if not np.any(self.mask):

@@ -47,7 +47,7 @@ public final class MycelialUiPalette {
 
     public static final int ACCENT_CYBER_CYAN = 0xFF00F5D4;
     public static final int ACCENT_SKY = 0xFF4CC9F0;
-    public static final int ACCENT_VIOLET = 0xFF9B4DFF;
+    public static final int ACCENT_VIOLET = 0xFFB880FF;
     public static final int ACCENT_LIME = 0xFFB5E48C;
     public static final int ACCENT_MINT = 0xFF9DE0AD;
     public static final int ACCENT_MINT_BRIGHT = 0xFFA3F7B5;

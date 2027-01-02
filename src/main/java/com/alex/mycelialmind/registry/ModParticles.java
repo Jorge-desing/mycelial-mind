@@ -26,13 +26,13 @@ public final class ModParticles {
     private static final DeferredRegister<ParticleType<?>> PARTICLES =
             DeferredRegister.create(Registries.PARTICLE_TYPE, MycelialMind.MODID);
 
-    // --- Status effects -------------------------------------------------
+    // Status effects
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> INFECTION = register("infection");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ROT = register("rot");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> INSIGHT = register("insight");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VISION = register("vision");
 
-    // --- Consumables, serums & scanner ----------------------------------
+    // Consumables, serums & scanner
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RECOVERY = register("recovery");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PURGE = register("purge");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SCAN = register("scan");
@@ -47,7 +47,7 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> IMPACT = register("impact");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TRAIL = register("trail");
 
-    // --- Organic hive, world & combat -----------------------------------
+    // Organic hive, world & combat
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPORE_MOTE = register("spore_mote");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPORE_CLOUD = register("spore_cloud");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPORE_FALL = register("spore_fall");
@@ -58,7 +58,7 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ACID_SPLASH = register("acid_splash");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> NECROTIC_MIST = register("necrotic_mist");
 
-    // --- Neural, hive network, bosses & purification ---------------------
+    // Neural, hive network, bosses & purification
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SYNAPSE_SPARK = register("synapse_spark");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HIVE_PULSE = register("hive_pulse");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PSYCHIC_WAVE = register("psychic_wave");

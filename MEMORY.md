@@ -741,3 +741,11 @@
   - Consolidadas todas las pruebas en `scripts/tests/test_agy_skill_router.py` (ejecutado por CI) y eliminado el duplicado `scripts/test_agy_skill_router.py`. Añadida suite golden bilingüe ES/EN (10 dominios), test de deduplicación en `references/*.md` y test de `--stats --json` con líneas corruptas y `unused_skills`.
 - **Archivos / Símbolos:** `scripts/agy_skill_router.py`, `scripts/tests/test_agy_skill_router.py`, eliminado `scripts/test_agy_skill_router.py`.
 - **Verificación / Skills / Estado:** `unittest` `14/14` OK (`0.436s`); `agy_skill_router.py --stats --json` OK (`18` eventos reales registrados); `validate_agent_skills.py` OK (`24` skills, `118` links, `codemode_sync` verde); `antislop_delivery_gate.py --base origin/main` PASS (`0` blockers, `0` warnings). Skills revisadas sin cambios adicionales. Pendiente merge de PR y CI post-merge.
+
+## [2027-01-02 03:47] - Mejoras antislop-human (WCAG AA en ACCENT_VIOLET) y antislop-code (8 banners)
+- **Tipo:** `CORRECCIÓN`
+- **Resumen:**
+  - Auditoria profunda `antislop-human`: se detecto que `ACCENT_VIOLET` (`0xFF9B4DFF`) era el unico token de texto/acento que fallaba WCAG AA (`3.57:1` a `4.43:1` en 6 superficies oscuras). Se ajusto a `0xFFB880FF` (`5.52:1` a `7.03:1`) y se agregaron aserciones WCAG AA en `CodexBookScreenLogicTest`.
+  - Auditoria profunda `antislop-code`: se verificaron `0` narration comments, `0` empty labels y `0` bloques de 4+ lineas, y se limpiaron los `8` banners decorativos restantes en `ModParticles.java` (4), `scripts/mcp/server.py` (2) y `scripts/texture_studio/icon_language.py` (2).
+- **Archivos / Símbolos:** `MycelialUiPalette.java`, `CodexBookScreenLogicTest.java`, `ModParticles.java`, `scripts/mcp/server.py`, `scripts/texture_studio/icon_language.py`.
+- **Verificación / Skills / Estado:** `spotlessApply test --tests CodexBookScreenLogicTest` y `py_compile` + `codemode_sync --check --strict` en ejecucion/OK. Skills revisadas: `antislop-human`, `antislop-code` vigentes. Pendiente commit, push y CI.

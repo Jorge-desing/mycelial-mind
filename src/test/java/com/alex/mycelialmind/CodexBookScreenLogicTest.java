@@ -80,6 +80,15 @@ class CodexBookScreenLogicTest {
                 >= 3.0);
         assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.BORDER_FOCUS, MycelialUiPalette.SURFACE_ELEVATED)
                 >= 3.0);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.ACCENT_VIOLET, MycelialUiPalette.SURFACE_BASE)
+                >= 4.5);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.ACCENT_VIOLET, MycelialUiPalette.SURFACE_ELEVATED)
+                >= 4.5);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.ACCENT_VIOLET, MycelialUiPalette.SURFACE_ACTIVE)
+                >= 4.5);
+        assertTrue(
+                MycelialUiPalette.contrastRatio(MycelialUiPalette.ACCENT_VIOLET, MycelialUiPalette.SURFACE_GRAPH_NODE)
+                        >= 4.5);
         assertFalse(MycelialClientConfig.isReducedUiMotion());
     }
 

@@ -667,7 +667,7 @@ def _get_host_env_snapshot() -> dict[str, Any]:
     return _HOST_ENV_CACHE
 
 
-# --- Register and re-export modular domain tools ---------------------------
+# Register and re-export modular domain tools
 from tools import (  # noqa: E402
     blockbench as _tools_blockbench,
     code as _tools_code,
@@ -706,7 +706,7 @@ for _watched_file in (
         _BRIDGE_FILE_MTIMES[_watched_file.resolve()] = _watched_file.stat().st_mtime
 
 
-# --- Read-only MCP resources ----------------------------------------------
+# Read-only MCP resources
 @mcp.resource(
     "mycelial://bridge/health",
     name="bridge_health",
