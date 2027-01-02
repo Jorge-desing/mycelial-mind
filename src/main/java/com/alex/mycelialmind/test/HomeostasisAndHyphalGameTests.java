@@ -2347,7 +2347,7 @@ public final class HomeostasisAndHyphalGameTests {
                             base.east(4),
                             true,
                             true,
-                            true,
+                            false,
                             15,
                             0.75F,
                             4.6D);
@@ -2366,7 +2366,7 @@ public final class HomeostasisAndHyphalGameTests {
                             sporangialBase.east(4),
                             true,
                             true,
-                            true,
+                            false,
                             15,
                             0.75F,
                             4.6D);

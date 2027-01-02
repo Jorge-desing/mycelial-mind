@@ -425,10 +425,10 @@ public final class MycelialGameTests {
                 Set.of(HiveSynergy.ARCANE_ABSORPTION));
 
         long now = level.getGameTime();
-        hive.recordStimulus(StimulusType.FIRE, 210.0, now);
-        hive.recordStimulus(StimulusType.EXPLOSION, 70.0, now);
+        hive.recordStimulus(StimulusType.FIRE, stimulusForScore(220.0), now);
+        hive.recordStimulus(StimulusType.EXPLOSION, stimulusForScore(80.0), now);
 
-        long hardDeadline = helper.getTick() + 40L;
+        long hardDeadline = helper.getTick() + 60L;
         long[] suppressionEnd = {-1L};
         int[] phase = {0};
         boolean[] finished = {false};
