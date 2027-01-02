@@ -624,3 +624,12 @@
   - Cableada `cachedTropicDir` en `HyphalVeinEntity.refreshDistalTropicDirection` (escalonado cada `10t`: fotofobia `>= 9` y tigmotropismo a `1..2` bloques) y contracción `0.92x` en `stepRopeVerlet` para `TENDON` armado.
 - **Archivos / Símbolos:** `.agents/skills/mycelial-hyphal-physics/{SKILL.md,references/xpbd-cosserat-guide.md,scripts/hyphal_physics_lab.py}`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`.
 - **Verificación / Skills / Estado:** Local: `hyphal_physics_lab.py` (`all_stable: true`), `spotlessApply`, `pmdTest`, `HyphalPhysicsTest` (`47/47`, incl. `cosseratActiveTropicCurlAndPrimedTendonContractionWork`), `@GameTest` aislado `hyphal_verlet_filament`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-hyphal-physics` y docs CodeMode sincronizados (`390` JUnit).
+
+## [2027-01-01 20:05] - Acoplamiento bend-twist Cosserat (torsion elastica) en hifas
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Añadido `simulate_cosserat_bend_twist_coupling` en `scripts/hyphal_physics_lab.py` (`peak_twist_rad = 2.4`, `recoil_bonus = 0.35`, `unloaded_twist_after_80t = 0.00067`, `all_stable: true`).
+  - Implementados `MAX_COSSERAT_TWIST_RAD = 2.4F`, `MAX_TWIST_SEVER_RECOIL_BONUS = 0.35D`, `TwistState`, `stepCosseratTwist`, `computeTwistSeverRecoilBonus` y sobrecarga `helicalTwistAngle(..., dynamicTwistAngle, reducedMotion)` en `HyphalVerletRope`.
+  - Sincronizado `DATA_TWIST_ANGLE` (umbral `>= 0.04F`) en `HyphalVeinEntity`, conectado el bono de retroceso al cortar en `severAt` y aplicada la torsión dinámica respetando `isReducedUiMotion()` en `HyphalVeinRenderer`.
+- **Archivos / Símbolos:** `.agents/skills/mycelial-hyphal-physics/{SKILL.md,references/xpbd-cosserat-guide.md,scripts/hyphal_physics_lab.py}`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalVeinRenderer.java`, `HyphalPhysicsTest.java`.
+- **Verificación / Skills / Estado:** Local: `hyphal_physics_lab.py` (`all_stable: true`), `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `@GameTest` aislado `hyphal_verlet_filament`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-hyphal-physics` y docs CodeMode sincronizados (`391` JUnit).

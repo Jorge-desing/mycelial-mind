@@ -115,6 +115,8 @@ public class HyphalVeinEntity extends Entity {
             SynchedEntityData.defineId(HyphalVeinEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_SPORANGIAL_CHARGE =
             SynchedEntityData.defineId(HyphalVeinEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_TWIST_ANGLE =
+            SynchedEntityData.defineId(HyphalVeinEntity.class, EntityDataSerializers.FLOAT);
 
     private static final String TAG_ROOT_ANCHOR = "RootAnchor";
     private static final String TAG_TIP_ANCHOR = "TipAnchor";
@@ -170,6 +172,12 @@ public class HyphalVeinEntity extends Entity {
     private double lastKineticEnergy = 0.0D;
     private double cachedWindAmplitude = 0.0020D;
     private Vec3 cachedTropicDir = Vec3.ZERO;
+    private float twistVelocity = 0.0F;
+
+    public float getTwistAngle() {
+        return entityData.get(DATA_TWIST_ANGLE);
+    }
+
     private int cachedSplineTick = -1;
     private boolean cachedSplineSafe = true;
     private int cachedSplineSubdivisions = -1;
@@ -415,6 +423,7 @@ public class HyphalVeinEntity extends Entity {
         builder.define(DATA_SYMBIOTIC_GRAFT, Boolean.FALSE);
         builder.define(DATA_PRIMED_TICKS, 0);
         builder.define(DATA_SPORANGIAL_CHARGE, 0.0F);
+        builder.define(DATA_TWIST_ANGLE, 0.0F);
     }
 
     public void configureStrand(
@@ -1029,6 +1038,21 @@ public class HyphalVeinEntity extends Entity {
             outcome = stepRopeVerlet(rootA, tipB, pinA, pinB, restLen, currentTurgor);
             this.lastMaxStrainSegment = outcome.maxStrainSegmentIndex();
             this.lastKineticEnergy = outcome.kineticEnergy();
+            if (!level().isClientSide()) {
+                float curTwist = getTwistAngle();
+                var nextTwist = HyphalVerletRope.stepCosseratTwist(
+                        curTwist,
+                        twistVelocity,
+                        outcome.maxSegmentStrain(),
+                        getMorphology(),
+                        isTendonPrimed(),
+                        isCauterized());
+                this.twistVelocity = nextTwist.velocity();
+                if (Math.abs(nextTwist.angle() - curTwist) >= 0.04F
+                        || (nextTwist.angle() == 0.0F && curTwist != 0.0F)) {
+                    entityData.set(DATA_TWIST_ANGLE, nextTwist.angle());
+                }
+            }
             recenterEntity();
             if (pinA
                     && pinB
@@ -2254,7 +2278,8 @@ public class HyphalVeinEntity extends Entity {
                     oldTurgor,
                     Math.max(0.6D, HyphalVerletRope.computeTotalLength(split.rootSegment())) * 1.03D);
             growthAnchors.addAll(oldGrowthAnchors);
-            HyphalVerletRope.applySeverRecoil(this.verletPos, this.verletPrevPos, true, hitPos, 0.14D);
+            double recoilBonus = 1.0D + HyphalVerletRope.computeTwistSeverRecoilBonus(getTwistAngle());
+            HyphalVerletRope.applySeverRecoil(this.verletPos, this.verletPrevPos, true, hitPos, 0.14D * recoilBonus);
             pushNodesToSynchedData();
 
             // Disconnected half spawns unrooted with cut end free and withers progressively

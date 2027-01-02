@@ -1003,6 +1003,34 @@ class HyphalPhysicsTest {
     }
 
     @Test
+    void cosseratBendTwistCouplingChargesUnderStrainRespectsReducedMotionAndBoostsRecoil() {
+        float angle = 0.0F;
+        float vel = 0.0F;
+        for (int t = 0; t < 40; t++) {
+            var next = HyphalVerletRope.stepCosseratTwist(angle, vel, 1.25D, HyphalMorphology.TENDON, true, false);
+            angle = next.angle();
+            vel = next.velocity();
+        }
+        assertTrue(angle > 0.25F, "Primed strained TENDON must accumulate elastic twist");
+        assertTrue(angle <= HyphalVerletRope.MAX_COSSERAT_TWIST_RAD);
+        assertTrue(HyphalVerletRope.computeTwistSeverRecoilBonus(angle) > 0.0D);
+
+        float chargedAngle = angle;
+        for (int t = 0; t < 80; t++) {
+            var next = HyphalVerletRope.stepCosseratTwist(angle, vel, 1.0D, HyphalMorphology.TENDON, false, false);
+            angle = next.angle();
+            vel = next.velocity();
+        }
+        assertTrue(Math.abs(angle) < Math.abs(chargedAngle) * 0.25F, "Unloaded twist must decay toward rest");
+
+        float base = HyphalVerletRope.helicalTwistAngle(0.5F, HyphalMorphology.TENDON);
+        float reduced = HyphalVerletRope.helicalTwistAngle(0.5F, HyphalMorphology.TENDON, 1.0F, true);
+        float dynamic = HyphalVerletRope.helicalTwistAngle(0.5F, HyphalMorphology.TENDON, 1.0F, false);
+        assertEquals(base, reduced, 1.0E-6F);
+        assertTrue(dynamic > reduced);
+    }
+
+    @Test
     void morphologyHysteresisPreventsSingleTickFlickerAndSupportsImmediateSwitch() {
         var first = HyphalPhysics.stepMorphologyHysteresis(
                 HyphalMorphology.EXPLORATORY, null, 0, HyphalMorphology.TENDON, false);

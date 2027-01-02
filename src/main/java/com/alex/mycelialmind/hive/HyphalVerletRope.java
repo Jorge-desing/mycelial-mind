@@ -27,6 +27,11 @@ public final class HyphalVerletRope {
     public static final double MAX_NODE_SPEED = 0.65D;
     public static final double PRIMED_TENDON_REST_LENGTH_FACTOR = 0.92D;
     public static final double EXPLORATORY_TROPIC_CURL_STRENGTH = 0.018D;
+    public static final float MAX_COSSERAT_TWIST_RAD = 2.4F;
+    public static final double MAX_TWIST_SEVER_RECOIL_BONUS = 0.35D;
+
+    public record TwistState(float angle, float velocity) {}
+
     public static final double DEFAULT_STRETCH_DAMPING = 0.12D;
     public static final double DEFAULT_MAX_SEGMENT_STRETCH = 1.45D;
 
@@ -1968,6 +1973,54 @@ public final class HyphalVerletRope {
             prevPos[i] = prevPos[i].subtract(dir.scale(clampedStrength * weight));
         }
         return true;
+    }
+
+    /**
+     * Advances the damped Cosserat elastic torsion oscillator driven by excess segment strain
+     * and primed {@code TENDON} contraction.
+     */
+    public static TwistState stepCosseratTwist(
+            float angle,
+            float velocity,
+            double maxSegmentStrain,
+            @Nullable HyphalMorphology morphology,
+            boolean primedTendon,
+            boolean cauterized) {
+        float safeAngle = Float.isFinite(angle) ? angle : 0.0F;
+        float safeVel = Float.isFinite(velocity) ? velocity : 0.0F;
+        double safeStrain = Double.isFinite(maxSegmentStrain) ? maxSegmentStrain : 1.0D;
+        double excessStrain = Math.max(0.0D, safeStrain - 1.0D);
+        double morphScale = (morphology == HyphalMorphology.TENDON)
+                ? 1.45D
+                : (morphology == HyphalMorphology.ARTERIAL ? 0.85D : 0.55D);
+        double targetTorque = excessStrain * 1.15D * morphScale + (primedTendon ? 0.28D : 0.0D);
+        if (cauterized) {
+            targetTorque *= 0.25D;
+        }
+        float nextVel = (safeVel + (float) (targetTorque - safeAngle * 0.14D)) * 0.82F;
+        float nextAngle = Mth.clamp(safeAngle + nextVel, -MAX_COSSERAT_TWIST_RAD, MAX_COSSERAT_TWIST_RAD);
+        if (Math.abs(nextAngle) < 1.0E-4F && Math.abs(nextVel) < 1.0E-4F) {
+            return new TwistState(0.0F, 0.0F);
+        }
+        return new TwistState(nextAngle, nextVel);
+    }
+
+    /** Computes the proportional recoil impulse bonus released when severing a twisted strand. */
+    public static double computeTwistSeverRecoilBonus(float twistAngle) {
+        if (!Float.isFinite(twistAngle)) {
+            return 0.0D;
+        }
+        return Mth.clamp(Math.abs(twistAngle) / MAX_COSSERAT_TWIST_RAD, 0.0F, 1.0F) * MAX_TWIST_SEVER_RECOIL_BONUS;
+    }
+
+    /** Helical twist angle incorporating dynamic Cosserat torsion while respecting reduced motion. */
+    public static float helicalTwistAngle(
+            float nodeProgress, @Nullable HyphalMorphology morphology, float dynamicTwistAngle, boolean reducedMotion) {
+        float base = helicalTwistAngle(nodeProgress, morphology);
+        if (reducedMotion || !Float.isFinite(dynamicTwistAngle)) {
+            return base;
+        }
+        return base + dynamicTwistAngle * Mth.clamp(nodeProgress, 0.0F, 1.0F);
     }
 
     private static void relaxSegmentPass(

@@ -38,6 +38,7 @@ Ambas compliances se modulan dinámicamente en `HyphalVerletRope` (`computeXpbdC
 ### Curvatura biológica activa y contracción elástica (`Cosserat`)
 - **Puntas libres `EXPLORATORY`:** `applyDistalTropicCurl` aplica un impulso suave (`EXPLORATORY_TROPIC_CURL_STRENGTH = 0.018D`) al tercio distal (`i >= 2n/3`) según `cachedTropicDir` (actualizado cada `10t` escalonados en `HyphalVeinEntity.refreshDistalTropicDirection`: huye de luz `>= 9` o se curva hacia soporte sólido cercano a `1..2` bloques). Solo opera con `!pinEnd`.
 - **`TENDON` armado (`isTendonPrimed()`):** `computePrimedRestLengthFactor` contrae la longitud de reposo efectiva a `PRIMED_TENDON_REST_LENGTH_FACTOR = 0.92D` (tensión extra acotada que reduce la flecha a la mitad sin auto-ruptura).
+- **Acoplamiento bend-twist (`TwistState`):** `stepCosseratTwist` integra un oscilador torsional amortiguado (`stiffness = 0.14`, `damping = 0.82`, tope `2.4 rad`) cargado por exceso de deformación y `TENDON` armado; sincronizado en `DATA_TWIST_ANGLE` solo con delta `>= 0.04F`, aplicado al giro helicoidal en `HyphalVeinRenderer` (respetando `isReducedUiMotion()`) y liberado como bono de retroceso (`<= 35%`) en `severAt`.
 
 ## 3. Checklist al Portar Fórmulas a Java 21
 

@@ -198,7 +198,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             Vec3 sB = tan.cross(sA).normalize();
 
             float nodeProgress = i / (float) Math.max(1, n - 1);
-            float twist = HyphalVerletRope.helicalTwistAngle(nodeProgress, morphology);
+            float twist =
+                    HyphalVerletRope.helicalTwistAngle(nodeProgress, morphology, entity.getTwistAngle(), reducedMotion);
             if (twist != 0.0F) {
                 float ct = (float) Math.cos(twist);
                 float st = (float) Math.sin(twist);

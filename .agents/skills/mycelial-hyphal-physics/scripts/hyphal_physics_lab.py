@@ -354,11 +354,46 @@ def simulate_primed_tendon_contraction(contraction_factor: float = 0.92) -> dict
     }
 
 
+def simulate_cosserat_bend_twist_coupling(steps: int = 60) -> dict[str, Any]:
+    """Verify damped Cosserat torsion charges under strain/primed TENDON and decays cleanly."""
+    angle = 0.0
+    vel = 0.0
+    max_twist = 2.4
+    peak = 0.0
+    for _ in range(steps):
+        excess_strain = max(0.0, 1.25 - 1.0)
+        target_torque = excess_strain * 1.15 * 1.45 + 0.28
+        vel = (vel + (target_torque - angle * 0.14)) * 0.82
+        angle = max(-max_twist, min(max_twist, angle + vel))
+        peak = max(peak, abs(angle))
+    recoil_bonus = min(1.0, peak / max_twist) * 0.35
+    unloaded_angle = angle
+    unloaded_vel = vel
+    for _ in range(80):
+        unloaded_vel = (unloaded_vel + (-unloaded_angle * 0.14)) * 0.82
+        unloaded_angle = max(-max_twist, min(max_twist, unloaded_angle + unloaded_vel))
+    stable = (
+        math.isfinite(peak)
+        and math.isfinite(unloaded_angle)
+        and peak > 0.25
+        and peak <= max_twist
+        and recoil_bonus > 0.0
+        and abs(unloaded_angle) < abs(angle) * 0.25
+    )
+    return {
+        "peak_twist_rad": round(peak, 4),
+        "recoil_bonus": round(recoil_bonus, 4),
+        "unloaded_twist_after_80t": round(unloaded_angle, 5),
+        "stable": stable,
+    }
+
+
 def main() -> int:
     results = [simulate_xpbd_strand(spec) for spec in MORPHOLOGIES]
     sweep = sweep_node_counts()
     tropic = simulate_active_tropic_curl()
     primed_tendon = simulate_primed_tendon_contraction()
+    twist = simulate_cosserat_bend_twist_coupling()
     cosserat = run_pyelastica_reference()
     report = {
         "xpbd_morphologies": results,
@@ -366,11 +401,13 @@ def main() -> int:
         "node_count_sweep_count": len(sweep),
         "active_tropic_curl": tropic,
         "primed_tendon_contraction": primed_tendon,
+        "cosserat_bend_twist": twist,
         "pyelastica_reference": cosserat,
         "all_stable": all(r["stable"] for r in results)
         and all(r["stable"] for r in sweep)
         and tropic["stable"]
         and primed_tendon["stable"]
+        and twist["stable"]
         and cosserat.get("finite", True),
     }
     print(json.dumps(report, indent=2))
