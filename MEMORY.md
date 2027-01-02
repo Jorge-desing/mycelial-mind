@@ -688,6 +688,15 @@
 - **Archivos / Símbolos:** `scripts/deslop_check.py`, `.github/workflows/verify.yml`, `scripts/test_antislop_delivery_gate.py`.
 - **Verificación / Skills / Estado:** `py_compile` + `unittest` `28/28` OK. Skills revisadas: `antislop` y `deslop` vigentes sin cambios necesarios. Pendiente commit, push y validacion de CI.
 
+## [2027-01-02 03:31] - Skills progressive disclosure, router dedup/telemetry and validator gates
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Aplicada divulgacion progresiva en los 6 `SKILL.md` propios >12 KB sin tocar `antislop*` upstream: `neoforge-gametest` (31.4 KB -> 3.9 KB), `mycelial-model-studio` (27.8 KB -> 3.3 KB), `mycelial-diagnostics` (23.5 KB -> 3.6 KB), `mycelial-texture-studio` (18.1 KB -> 2.8 KB), `mycelial-codemode` (15.0 KB -> 4.7 KB) y `mycelial-sound-studio` (12.1 KB -> 3.4 KB), moviendo catalogos y playbooks extensos a `references/*.md` y preservando los marcadores de `codemode_sync`.
+  - Actualizado `scripts/agy_skill_router.py`: deduplicacion al leer directamente `.agents/skills/<name>/SKILL.md` con `read_file`, telemetria JSONL local fail-silent en `.agent-tmp/skill_router_metrics.jsonl` (configurable con `AGY_SKILL_METRICS_PATH` / `AGY_SKILL_METRICS_DISABLE=1`) y correccion del bug real `norm.lstrip("./")` -> `norm.removeprefix("./")` que recortaba el punto inicial de `.agents/...`.
+  - Endurecido `scripts/validate_agent_skills.py`: eliminado `import json` duplicado, presupuesto `MAX_PROJECT_SKILL_MD_BYTES = 12_288` para skills propias (manteniendo `32_768` en `antislop*`) y rechazo de archivos huerfanos en `references/`.
+- **Archivos / Símbolos:** `scripts/agy_skill_router.py`, `scripts/test_agy_skill_router.py`, `scripts/validate_agent_skills.py`, y los 6 pares `SKILL.md` + `references/*.md`.
+- **Verificación / Skills / Estado:** `validate_agent_skills.py` OK (`24` skills, `118` links, `codemode_sync` verde); `test_agy_skill_router.py` OK (`2/2`); `scripts/mcp/test_server.py` OK (`ALL CodeMode checks PASSED`). Skills propias actualizadas y validadas. Pendiente merge de PR y CI post-merge.
+
 ## [2027-01-02 03:32] — Integración bidireccional Verlet v5 <-> XPBD/Cosserat
 - **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
 - **Resumen:**

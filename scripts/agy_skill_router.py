@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = REPO_ROOT / ".agents" / "skills"
 MIN_SCORE = 2
 MAX_SKILLS = 3
+DEFAULT_METRICS_PATH = REPO_ROOT / ".agent-tmp" / "skill_router_metrics.jsonl"
+DIRECT_SKILL_MD_RE = re.compile(r"^\.agents/skills/([a-z0-9-]+)/SKILL\.md$", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -644,21 +647,67 @@ def _extract_tool_path(payload: dict[str, Any]) -> str:
     repo_prefix = REPO_ROOT.as_posix().rstrip("/") + "/"
     if norm.lower().startswith(repo_prefix.lower()):
         norm = norm[len(repo_prefix) :]
-    return norm.lstrip("./")
+    return norm.removeprefix("./")
+
+
+def _resolve_metrics_path(metrics_path: Path | None = None) -> Path | None:
+    if os.environ.get("AGY_SKILL_METRICS_DISABLE") == "1":
+        return None
+    if metrics_path is not None:
+        return metrics_path
+    override = os.environ.get("AGY_SKILL_METRICS_PATH", "").strip()
+    if override:
+        return Path(override)
+    return DEFAULT_METRICS_PATH
+
+
+def _record_skill_metric(
+    event: str,
+    skill: str,
+    source: str,
+    metrics_path: Path | None = None,
+) -> None:
+    target = _resolve_metrics_path(metrics_path)
+    if target is None:
+        return
+    entry = {
+        "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "event": event,
+        "skill": skill,
+        "source": source,
+    }
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
 
 
 def handle_pre_tool_use(payload: dict[str, Any], skills_dir: Path = SKILLS_DIR) -> dict[str, Any]:
-    """Record matching unseen skill paths on PreToolUse without blocking tool execution."""
+    """Record matching unseen skill paths or direct SKILL.md reads on PreToolUse without blocking."""
     rel_path = _extract_tool_path(payload)
     if not rel_path:
+        return {"decision": "allow"}
+
+    tool_call = payload.get("toolCall")
+    tool_name = str(tool_call.get("name") or "") if isinstance(tool_call, dict) else ""
+    conv_id = str(payload.get("conversationId") or "default")
+    state_path = _state_file(payload)
+
+    direct_match = DIRECT_SKILL_MD_RE.match(rel_path)
+    if direct_match and tool_name == "read_file":
+        skill_name = direct_match.group(1)
+        state, seen, pending_paths = _load_conv_state(state_path, conv_id)
+        if skill_name not in seen:
+            _save_conv_state(state_path, state, conv_id, seen | {skill_name}, pending_paths)
+        _record_skill_metric("direct_read", skill_name, "read_file")
         return {"decision": "allow"}
 
     candidates = route_skills_for_context(paths=[rel_path], skills_dir=skills_dir)
     if not candidates:
         return {"decision": "allow"}
 
-    conv_id = str(payload.get("conversationId") or "default")
-    state_path = _state_file(payload)
     state, seen, pending_paths = _load_conv_state(state_path, conv_id)
     if any(item["name"] not in seen for item in candidates) and rel_path not in pending_paths:
         pending_paths.append(rel_path)
@@ -707,9 +756,11 @@ def route_hook_payload(payload: dict[str, Any], skills_dir: Path = SKILLS_DIR) -
         return {}
 
     entries = []
+    source = "prompt+paths" if (prompt_text and pending_paths) else ("paths" if pending_paths else "prompt")
     for item in selected:
         tools = ", ".join(item["codemode_tools"]) if item["codemode_tools"] else "search/execute"
         entries.append(f"{item['path']} (CodeMode: {tools})")
+        _record_skill_metric("injected", item["name"], source)
     return {
         "injectSteps": [
             {
