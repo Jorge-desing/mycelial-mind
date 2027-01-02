@@ -5,7 +5,7 @@ description: >-
   en scripts/mcp/: descubrimiento con search/get_schema, sandbox Monty en
   execute (50 llamadas, 600 s, 100 MB), las 99 herramientas del bridge (NeoForge
   21.1.267, Colonia Soberana/Dialectos, Ciclos, Expediciones, HiveBrain, Mixins,
-  JMH, Sound Studio v9, anti-drift y preflight inteligente), matriz de 395 JUnit / 264 GameTests, ciclo servidor+cliente aislado, auditorías y fallback.
+  JMH, Sound Studio v9, anti-drift y preflight inteligente), matriz de 396 JUnit / 264 GameTests, ciclo servidor+cliente aislado, auditorías y fallback.
 ---
 
 # Guía Maestra de FastMCP `CodeMode` (`mycelial-mind-dev`)
@@ -43,7 +43,7 @@ preflight = await call_tool("run_preflight_audit", {"mode": "changed", "include_
 - **Nunca** ejecutes `/mycelial reset` ni escenarios RCON sobre mundos de usuario: usa `start_smoke_server` / `start_live_session` y cierra siempre con `stop_live_session(cleanup_dir=True)`.
 - Tras editar Java/JSON por fuera del bridge, llama `clear_bridge_cache()` (TTL 30 s).
 - Al cambiar herramientas en `scripts/mcp/`, ejecuta `python scripts/mcp/codemode_sync.py --sync` (o `task mcp:sync`) y valida con `validate_skills`, `audit_codemode_sync(strict_tests=True)`, `run_bridge_self_tests()` y `scripts/mcp/.venv/Scripts/python.exe scripts/mcp/test_server.py`.
-- El conteo canónico vive en `get_bridge_health()["tool_count"]` (**99**); matriz actual (395 JUnit, 264 GameTests, 3 suites JMH) y `list_tool_tags()` da los grupos semánticos (`meta` 18, `code` 15, `gradle` 13, `lifecycle` 17, `rcon` 14, `mcpilot` 9, `jfr` 3, `diagnostics` 39, `studios` 11, `assets` 3, `structures` 4, `visual` 5, `reports` 8, `skills` 13, `registry` 2, `hive` 5, `observability` 6, `blockbench` 9).
+- El conteo canónico vive en `get_bridge_health()["tool_count"]` (**99**); matriz actual (396 JUnit, 264 GameTests, 3 suites JMH) y `list_tool_tags()` da los grupos semánticos (`meta` 18, `code` 15, `gradle` 13, `lifecycle` 17, `rcon` 14, `mcpilot` 9, `jfr` 3, `diagnostics` 39, `studios` 11, `assets` 3, `structures` 4, `visual` 5, `reports` 8, `skills` 13, `registry` 2, `hive` 5, `observability` 6, `blockbench` 9).
 - Fallback por consola **solo** si `mycelial-mind-dev` no está conectado o al depurar `server.py`.
 
 ## CodeMode (Ejecución Rápida `24/24`)

@@ -1696,9 +1696,33 @@ public final class HyphalVerletRope {
         return morphology == HyphalMorphology.TENDON ? 1.18F : 1.0F;
     }
 
+    /** Major axis scale with Poisson thinning under stretch and Cosserat twist flattening on TENDON. */
+    public static float crossSectionAxisScaleA(
+            @Nullable HyphalMorphology morphology, float tensionRatio, float twistAngle) {
+        float base = crossSectionAxisScaleA(morphology);
+        float excessStrain = Float.isFinite(tensionRatio) ? Mth.clamp(tensionRatio - 1.0F, 0.0F, 1.0F) : 0.0F;
+        float poisson = Mth.clamp(1.0F - excessStrain * 0.22F, 0.75F, 1.0F);
+        float twistNorm = (morphology == HyphalMorphology.TENDON && Float.isFinite(twistAngle))
+                ? Mth.clamp(Math.abs(twistAngle) / MAX_COSSERAT_TWIST_RAD, 0.0F, 1.0F)
+                : 0.0F;
+        return base * poisson * (1.0F + twistNorm * 0.10F);
+    }
+
     /** Elliptical cross-section minor axis scale (braided profile on TENDON). */
     public static float crossSectionAxisScaleB(@Nullable HyphalMorphology morphology) {
         return morphology == HyphalMorphology.TENDON ? 0.84F : 1.0F;
+    }
+
+    /** Minor axis scale with Poisson thinning under stretch and Cosserat twist flattening on TENDON. */
+    public static float crossSectionAxisScaleB(
+            @Nullable HyphalMorphology morphology, float tensionRatio, float twistAngle) {
+        float base = crossSectionAxisScaleB(morphology);
+        float excessStrain = Float.isFinite(tensionRatio) ? Mth.clamp(tensionRatio - 1.0F, 0.0F, 1.0F) : 0.0F;
+        float poisson = Mth.clamp(1.0F - excessStrain * 0.22F, 0.75F, 1.0F);
+        float twistNorm = (morphology == HyphalMorphology.TENDON && Float.isFinite(twistAngle))
+                ? Mth.clamp(Math.abs(twistAngle) / MAX_COSSERAT_TWIST_RAD, 0.0F, 1.0F)
+                : 0.0F;
+        return base * poisson * (1.0F - twistNorm * 0.10F);
     }
 
     /** Smooth breathing scale multiplier for maturing SPORANGIAL spore sacs. */

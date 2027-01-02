@@ -143,8 +143,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
 
         boolean reducedMotion = MycelialClientConfig.isReducedUiMotion();
         float renderTime = entity.tickCount + partialTick;
-        float scaleA = HyphalVerletRope.crossSectionAxisScaleA(morphology);
-        float scaleB = HyphalVerletRope.crossSectionAxisScaleB(morphology);
+        float scaleA = HyphalVerletRope.crossSectionAxisScaleA(morphology, tensionRatio, entity.getTwistAngle());
+        float scaleB = HyphalVerletRope.crossSectionAxisScaleB(morphology, tensionRatio, entity.getTwistAngle());
 
         RenderScratch scratch = RENDER_SCRATCH.get();
         scratch.ensureCapacity(n);

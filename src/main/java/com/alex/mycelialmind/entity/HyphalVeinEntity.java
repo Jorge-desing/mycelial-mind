@@ -1034,6 +1034,13 @@ public class HyphalVeinEntity extends Entity {
             wakePhysics();
         }
         HyphalVerletRope.StepOutcome outcome = null;
+        if (physicsSleeping
+                && (tickCount + getId()) % 10 == 0
+                && getMorphology().isSporangial()
+                && !isCauterized()
+                && getSporangialCharge() >= 0.20F) {
+            wakePhysics();
+        }
         if (!physicsSleeping) {
             outcome = stepRopeVerlet(rootA, tipB, pinA, pinB, restLen, currentTurgor);
             this.lastMaxStrainSegment = outcome.maxStrainSegmentIndex();

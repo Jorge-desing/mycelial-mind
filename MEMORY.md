@@ -706,3 +706,13 @@
   - `HyphalPhysicsTest.java`: añadida prueba `verletV5PhysicsIntegrationCouplesTwistWaveAndSporangialBreathing`.
 - **Archivos / Símbolos:** `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalVeinRenderer.java`, `HyphalPhysicsTest.java`, `.agents/skills/mycelial-hyphal-physics/SKILL.md`, 4 archivos sincronizados por `codemode_sync.py --sync` (`394 -> 395` JUnit).
 - **Verificación / Skills / Estado:** `spotlessApply`, `pmdTest`, `HyphalPhysicsTest` (`BUILD SUCCESSFUL in 16s`), `run_deslop_check` (`0` hallazgos), `validate_agent_skills.py` (`24` skills) en verde. Skill actualizada: `mycelial-hyphal-physics`.
+
+## [2027-01-02 03:40] — Verlet v5 elástico (Poisson/Cosserat), despertar sporangial y suite lab
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - `HyphalVerletRope.java`: se añadieron sobrecargas 3-arg `crossSectionAxisScaleA/B(morphology, tensionRatio, twistAngle)` con adelgazamiento Poisson bajo tensión (`<= 22%`) y aplanamiento por torsión Cosserat en `TENDON` (`±10%`).
+  - `HyphalVeinRenderer.java`: conectado a `crossSectionAxisScaleA/B(morphology, tensionRatio, entity.getTwistAngle())`.
+  - `HyphalVeinEntity.java`: despertar escalonado `(tickCount + getId()) % 10 == 0` para hebras `SPORANGIAL` maduras no cauterizadas (`charge >= 0.20F`) para mantener activo el pulso respiratorio en la simulación.
+  - `HyphalPhysicsTest.java` y `hyphal_physics_lab.py`: añadida prueba `verletV5CrossSectionAppliesPoissonThinningAndTwistAnisotropy` y suite `simulate_verlet_v5_integration()` (`poisson_ratio_a=0.868`, `twist_ellipticity_gain=1.1622`, `sporangial_load_span=0.0917`, `wave_peak_offset=0.036`, `all_stable=true`).
+- **Archivos / Símbolos:** `HyphalVerletRope.java`, `HyphalVeinRenderer.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`, `hyphal_physics_lab.py`, `mycelial-hyphal-physics/SKILL.md`, 4 archivos sincronizados por `codemode_sync.py --sync` (`395 -> 396` JUnit).
+- **Verificación / Skills / Estado:** `hyphal_physics_lab.py` (`all_stable: true`), `validate_agent_skills.py` (`24` skills, `118` links); esperando resultado de Gradle. Skill actualizada: `mycelial-hyphal-physics`.

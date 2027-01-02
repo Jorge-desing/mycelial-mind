@@ -1499,4 +1499,24 @@ class HyphalPhysicsTest {
         assertEquals(0.0F, HyphalVerletRope.waveTransverseOffset(4.0F, 0.8F, 8, 9, false), 1.0E-6F);
         assertEquals(0.0F, HyphalVerletRope.waveTransverseOffset(4.0F, 0.8F, 4, 9, true), 1.0E-6F);
     }
+
+    @Test
+    void verletV5CrossSectionAppliesPoissonThinningAndTwistAnisotropy() {
+        float restA = HyphalVerletRope.crossSectionAxisScaleA(HyphalMorphology.TENDON, 1.0F, 0.0F);
+        float restB = HyphalVerletRope.crossSectionAxisScaleB(HyphalMorphology.TENDON, 1.0F, 0.0F);
+        float stretchA = HyphalVerletRope.crossSectionAxisScaleA(HyphalMorphology.TENDON, 1.6F, 0.0F);
+        float stretchB = HyphalVerletRope.crossSectionAxisScaleB(HyphalMorphology.TENDON, 1.6F, 0.0F);
+        assertTrue(stretchA > 0.0F && stretchA < restA, "Poisson thinning must reduce major axis under stretch");
+        assertTrue(stretchB > 0.0F && stretchB < restB, "Poisson thinning must reduce minor axis under stretch");
+
+        float twistA = HyphalVerletRope.crossSectionAxisScaleA(HyphalMorphology.TENDON, 1.0F, 1.8F);
+        float twistB = HyphalVerletRope.crossSectionAxisScaleB(HyphalMorphology.TENDON, 1.0F, 1.8F);
+        assertTrue(
+                (twistA / twistB) > (restA / restB),
+                "Cosserat twist must increase cross-section ellipticity on TENDON");
+
+        float artA = HyphalVerletRope.crossSectionAxisScaleA(HyphalMorphology.ARTERIAL, 1.25F, 1.8F);
+        float artB = HyphalVerletRope.crossSectionAxisScaleB(HyphalMorphology.ARTERIAL, 1.25F, 1.8F);
+        assertEquals(artA, artB, 1.0E-6F, "Non-TENDON morphologies must stay isotropic under twist");
+    }
 }

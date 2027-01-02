@@ -445,6 +445,55 @@ def simulate_solver_precision_suite() -> dict[str, Any]:
     }
 
 
+def simulate_verlet_v5_integration() -> dict[str, Any]:
+    """Verify Verlet v5 bidirectional couplings: Poisson thinning, TENDON twist ellipticity, breathing, and wave."""
+    max_twist = 2.4
+
+    def axis_scale(base: float, tension_ratio: float, twist_angle: float, is_tendon: bool, sign: float) -> float:
+        excess = max(0.0, min(1.0, tension_ratio - 1.0))
+        poisson = max(0.75, min(1.0, 1.0 - excess * 0.22))
+        twist_norm = max(0.0, min(1.0, abs(twist_angle) / max_twist)) if is_tendon else 0.0
+        return base * poisson * (1.0 + sign * twist_norm * 0.10)
+
+    rest_a = axis_scale(1.18, 1.0, 0.0, True, 1.0)
+    rest_b = axis_scale(0.84, 1.0, 0.0, True, -1.0)
+    stretch_a = axis_scale(1.18, 1.6, 0.0, True, 1.0)
+    stretch_b = axis_scale(0.84, 1.6, 0.0, True, -1.0)
+    twist_a = axis_scale(1.18, 1.0, 1.8, True, 1.0)
+    twist_b = axis_scale(0.84, 1.0, 1.8, True, -1.0)
+    art_a = axis_scale(1.0, 1.25, 1.8, False, 1.0)
+    art_b = axis_scale(1.0, 1.25, 1.8, False, -1.0)
+
+    # SPORANGIAL breathing gravity load oscillation
+    loads = [
+        min(1.25, 0.85 * (1.0 + (0.04 + 0.08 * 0.85) * (0.5 + 0.5 * math.sin(t * 0.14))))
+        for t in range(80)
+    ]
+    load_span = max(loads) - min(loads)
+
+    # Traveling wave bell displacement
+    wave_peak = 0.8 * ((1.0 - 0.0 / 2.2) ** 2) * 0.045
+    wave_side = 0.8 * ((1.0 - 1.0 / 2.2) ** 2) * 0.045
+
+    stable = (
+        0.0 < stretch_a < rest_a
+        and 0.0 < stretch_b < rest_b
+        and (twist_a / twist_b) > (rest_a / rest_b)
+        and abs(art_a - art_b) < 1e-6
+        and min(loads) >= 0.85
+        and max(loads) <= 1.25
+        and load_span > 0.05
+        and wave_peak > wave_side > 0.0
+    )
+    return {
+        "poisson_ratio_a": round(stretch_a / rest_a, 4),
+        "twist_ellipticity_gain": round((twist_a / twist_b) / (rest_a / rest_b), 4),
+        "sporangial_load_span": round(load_span, 4),
+        "wave_peak_offset": round(wave_peak, 4),
+        "stable": stable,
+    }
+
+
 def main() -> int:
     results = [simulate_xpbd_strand(spec) for spec in MORPHOLOGIES]
     sweep = sweep_node_counts()
@@ -452,6 +501,7 @@ def main() -> int:
     primed_tendon = simulate_primed_tendon_contraction()
     twist = simulate_cosserat_bend_twist_coupling()
     precision = simulate_solver_precision_suite()
+    verlet_v5 = simulate_verlet_v5_integration()
     cosserat = run_pyelastica_reference()
     report = {
         "xpbd_morphologies": results,
@@ -461,6 +511,7 @@ def main() -> int:
         "primed_tendon_contraction": primed_tendon,
         "cosserat_bend_twist": twist,
         "solver_precision_suite": precision,
+        "verlet_v5_integration": verlet_v5,
         "pyelastica_reference": cosserat,
         "all_stable": all(r["stable"] for r in results)
         and all(r["stable"] for r in sweep)
@@ -468,6 +519,7 @@ def main() -> int:
         and primed_tendon["stable"]
         and twist["stable"]
         and precision["stable"]
+        and verlet_v5["stable"]
         and cosserat.get("finite", True),
     }
     print(json.dumps(report, indent=2))
