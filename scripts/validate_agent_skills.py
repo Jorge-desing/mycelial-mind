@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import json
 import os
 import re
 import sys
@@ -20,6 +19,7 @@ from codemode_sync import audit_codemode_sync, collect_codemode_facts  # noqa: E
 
 SKILLS_DIR = os.path.join(REPO_ROOT, ".agents", "skills")
 MAX_SKILL_MD_BYTES = 32_768
+MAX_PROJECT_SKILL_MD_BYTES = 12_288
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 FENCED_CODE_RE = re.compile(r"```[\s\S]*?```")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
@@ -28,8 +28,9 @@ IGNORED_SCHEMES = ("http://", "https://", "mailto:", "file://", "mycelial://")
 
 
 def validate_markdown_links(skill_dir: str) -> int:
-    """Validate relative Markdown links inside a skill folder, returning checked link count."""
+    """Validate relative Markdown links inside a skill folder and reject orphan references/ files."""
     checked = 0
+    referenced_abs: set[str] = set()
     for root, _, files in os.walk(skill_dir):
         for fname in sorted(files):
             if not fname.endswith(".md"):
@@ -49,6 +50,18 @@ def validate_markdown_links(skill_dir: str) -> int:
                 if not os.path.exists(resolved):
                     rel_md = os.path.relpath(md_path, REPO_ROOT).replace("\\", "/")
                     raise AssertionError(f"{rel_md}: broken link '{raw_target}' -> '{resolved}'")
+                referenced_abs.add(os.path.normcase(os.path.abspath(resolved)))
+
+    refs_dir = os.path.join(skill_dir, "references")
+    if os.path.isdir(refs_dir):
+        for root, _, files in os.walk(refs_dir):
+            for fname in sorted(files):
+                if not fname.endswith(".md"):
+                    continue
+                ref_path = os.path.join(root, fname)
+                if os.path.normcase(os.path.abspath(ref_path)) not in referenced_abs:
+                    rel_ref = os.path.relpath(ref_path, REPO_ROOT).replace("\\", "/")
+                    raise AssertionError(f"{rel_ref}: orphan reference doc not linked from SKILL.md or sibling docs")
     return checked
 
 
@@ -227,8 +240,9 @@ def validate_all() -> int:
         with open(skill_md, "r", encoding="utf-8") as f:
             content = f.read()
         size_bytes = len(content.encode("utf-8"))
-        assert size_bytes <= MAX_SKILL_MD_BYTES, (
-            f"{skill_md}: {size_bytes} bytes exceeds MAX_SKILL_MD_BYTES={MAX_SKILL_MD_BYTES}; "
+        max_bytes = MAX_SKILL_MD_BYTES if folder.startswith("antislop") else MAX_PROJECT_SKILL_MD_BYTES
+        assert size_bytes <= max_bytes, (
+            f"{skill_md}: {size_bytes} bytes exceeds limit={max_bytes}; "
             "move details into references/"
         )
         fm = parse_frontmatter(content)
