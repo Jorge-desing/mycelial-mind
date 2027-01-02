@@ -767,3 +767,13 @@
   - `HyphalPhysicsTest.java` y `hyphal_physics_lab.py`: añadida `quarterSegmentCollisionStopsCornerClippingAndQuadraticDragDampsHighSpeedMoreThanSlow` y `simulate_corner_collision_and_quadratic_drag()` (`slow_drag_scale=0.9986`, `fast_drag_scale=0.92251`, `quarter_corner_hit=true`, `all_stable=true`).
 - **Archivos / Símbolos:** `HyphalVerletRope.java`, `HyphalPhysicsTest.java`, `hyphal_physics_lab.py`, `mycelial-hyphal-physics/SKILL.md`, 4 archivos sincronizados por `codemode_sync.py --sync` (`398 -> 399` JUnit).
 - **Verificación / Skills / Estado:** `hyphal_physics_lab.py` (`all_stable: true`), `validate_agent_skills.py` (`24` skills, `118` links) en verde; esperando resultado de Gradle. Skill actualizada: `mycelial-hyphal-physics`.
+
+
+## [2027-01-02 05:16] - Pulido de `/mycelial-codemode` y el bridge MCP (`tools/skills.py` + anti-drift)
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Extraídas las 10 herramientas de Skills/DoD (`validate_skills`, `list_skills`, `get_skill_guide`, `route_skills`, `run_{modding,worldgen,testing,commands,imagegen}_dod`, `run_skill_dod`) desde `scripts/mcp/tools/meta.py` hacia el nuevo módulo `scripts/mcp/tools/skills.py`, manteniendo re-exportaciones 100% retrocompatibles en `tools/meta.py` y `server.py` (`99` tools / `18` tags / `10` resources sin cambios de contrato).
+  - Sincronizados `scripts/mcp/README.md` y `.agents/skills/mycelial-codemode/SKILL.md`: ahora listan los 10 módulos reales (`meta,skills,code,studios,gradle_tools,diagnostics,rcon,mcpilot,live_sessions,blockbench`), `24` skills, las `9` herramientas de Blockbench Desktop MCP y los 4 archivos unittest principales.
+  - Endurecido `scripts/mcp/codemode_sync.py` para detectar drift entre los módulos en disco de `scripts/mcp/tools/*.py`, el conteo de skills en `README.md` y las listas documentadas en `SKILL.md`/`README.md`, más 2 tests de regresión en `scripts/mcp/test_skills_integration.py`.
+- **Archivos / Símbolos:** `scripts/mcp/tools/skills.py`, `scripts/mcp/tools/meta.py`, `scripts/mcp/server.py`, `scripts/mcp/codemode_sync.py`, `scripts/mcp/README.md`, `scripts/mcp/test_skills_integration.py`, `.agents/skills/mycelial-codemode/SKILL.md`.
+- **Verificación / Skills / Estado:** `validate_agent_skills.py` OK (`24` skills, `118` links); `codemode_sync.py --check --strict` OK (`99` tools, `18` tags, `10` resources); `unittest discover -s scripts/mcp -p "test_*.py"` (`86/86` OK); `test_server.py --ci` OK; `deslop_check.py --base origin/main --strict` (`0` hallazgos). Skills actualizadas: `mycelial-codemode`. Listo para PR, CI y merge a `main`.

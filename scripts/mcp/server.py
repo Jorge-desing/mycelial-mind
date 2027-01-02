@@ -677,11 +677,13 @@ from tools import (  # noqa: E402
     mcpilot as _tools_mcpilot,
     meta as _tools_meta,
     rcon as _tools_rcon,
+    skills as _tools_skills,
     studios as _tools_studios,
 )
 
 for _domain_mod in (
     _tools_meta,
+    _tools_skills,
     _tools_code,
     _tools_studios,
     _tools_blockbench,
