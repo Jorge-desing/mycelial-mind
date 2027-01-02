@@ -397,12 +397,61 @@ def simulate_cosserat_bend_twist_coupling(steps: int = 60) -> dict[str, Any]:
     }
 
 
+def simulate_solver_precision_suite() -> dict[str, Any]:
+    """Mirror HyphalVerletRope precision checks: adaptive sub-iters, transverse Rayleigh, swept wall."""
+    def adaptive_sub_iters(constraint_iters: int, node_count: int, substeps: int) -> int:
+        safe = max(1, constraint_iters)
+        base = max(2, (safe + 1) // 2) if substeps > 1 else safe
+        scaled = max(base, node_count // 2) if node_count > 8 else base
+        return min(16, scaled)
+
+    iters_24 = adaptive_sub_iters(5, 24, 2)
+    iters_32 = adaptive_sub_iters(5, 32, 2)
+    iters_48 = adaptive_sub_iters(5, 48, 2)
+
+    # Transverse Rayleigh damping: zig-zag vs uniform pendulum
+    n = 7
+    v_zig = [0.0 if i in (0, n - 1) else (0.15 if i % 2 == 0 else -0.15) for i in range(n)]
+    ke_before = sum(v * v for v in v_zig[1:-1])
+    new_v_zig = v_zig[:]
+    factor = 0.25
+    for i in range(n - 2):
+        mid = i + 1
+        rel = v_zig[mid] - 0.5 * (v_zig[i] + v_zig[i + 2])
+        new_v_zig[mid] -= rel * factor
+        if i > 0:
+            new_v_zig[i] += rel * (factor * 0.5)
+        if i + 2 < n - 1:
+            new_v_zig[i + 2] += rel * (factor * 0.5)
+    ke_after = sum(v * v for v in new_v_zig[1:-1])
+
+    # Swept ox -> px midpoint check across thin wall x in [0.25, 0.50]
+    ox, px = 0.0, 0.60
+    mx = ox + (px - ox) * 0.5
+    swept_hit = (px - ox) ** 2 > 0.35 ** 2 and 0.25 <= mx <= 0.50
+
+    stable = (
+        iters_24 >= 12
+        and iters_32 == 16
+        and iters_48 == 16
+        and ke_after < ke_before * 0.65
+        and swept_hit
+    )
+    return {
+        "adaptive_sub_iters": {"n24": iters_24, "n32": iters_32, "n48": iters_48},
+        "zigzag_ke_ratio": round(ke_after / ke_before, 4) if ke_before > 0 else 0.0,
+        "swept_thin_wall_hit": swept_hit,
+        "stable": stable,
+    }
+
+
 def main() -> int:
     results = [simulate_xpbd_strand(spec) for spec in MORPHOLOGIES]
     sweep = sweep_node_counts()
     tropic = simulate_active_tropic_curl()
     primed_tendon = simulate_primed_tendon_contraction()
     twist = simulate_cosserat_bend_twist_coupling()
+    precision = simulate_solver_precision_suite()
     cosserat = run_pyelastica_reference()
     report = {
         "xpbd_morphologies": results,
@@ -411,12 +460,14 @@ def main() -> int:
         "active_tropic_curl": tropic,
         "primed_tendon_contraction": primed_tendon,
         "cosserat_bend_twist": twist,
+        "solver_precision_suite": precision,
         "pyelastica_reference": cosserat,
         "all_stable": all(r["stable"] for r in results)
         and all(r["stable"] for r in sweep)
         and tropic["stable"]
         and primed_tendon["stable"]
         and twist["stable"]
+        and precision["stable"]
         and cosserat.get("finite", True),
     }
     print(json.dumps(report, indent=2))

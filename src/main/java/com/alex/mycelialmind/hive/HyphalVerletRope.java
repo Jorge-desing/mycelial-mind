@@ -25,6 +25,8 @@ public final class HyphalVerletRope {
     public static final int DEFAULT_CONSTRAINT_ITERATIONS = 5;
     public static final double DEFAULT_MAX_TENSION_RATIO = 1.65D;
     public static final double MAX_NODE_SPEED = 0.65D;
+    public static final int MAX_ADAPTIVE_SUB_ITERATIONS = 16;
+    public static final double SWEPT_COLLISION_THRESHOLD_SQ = 0.35D * 0.35D;
     public static final double PRIMED_TENDON_REST_LENGTH_FACTOR = 0.92D;
     public static final double EXPLORATORY_TROPIC_CURL_STRENGTH = 0.018D;
     public static final float MAX_COSSERAT_TWIST_RAD = 2.4F;
@@ -748,7 +750,7 @@ public final class HyphalVerletRope {
         boolean touchedSolid = false;
         boolean tipTouchedSolid = false;
         int iterations = Math.max(1, constraintIterations);
-        int subIters = steps > 1 ? Math.max(2, (iterations + 1) / 2) : iterations;
+        int subIters = computeAdaptiveSubIterations(iterations, n, steps);
         double minChord = safeSeg * 1.85D;
 
         for (int step = 0; step < steps; step++) {
@@ -824,6 +826,39 @@ public final class HyphalVerletRope {
                     px[i] += vx + ax * dtSq;
                     py[i] += vy + ay * dtSq;
                     pz[i] += vz + az * dtSq;
+                }
+            }
+
+            if (surfaceCollider != null) {
+                for (int i = 0; i < n; i++) {
+                    if (invMass[i] == 0.0D) {
+                        continue;
+                    }
+                    double dx = px[i] - ox[i];
+                    double dy = py[i] - oy[i];
+                    double dz = pz[i] - oz[i];
+                    if (dx * dx + dy * dy + dz * dz > SWEPT_COLLISION_THRESHOLD_SQ) {
+                        double mx = ox[i] + dx * 0.5D;
+                        double my = oy[i] + dy * 0.5D;
+                        double mz = oz[i] + dz * 0.5D;
+                        if (surfaceCollider.resolve(mx, my, mz, colOut)) {
+                            double nx = colOut[0];
+                            double ny = colOut[1];
+                            double nz = colOut[2];
+                            nodePushX[i] += nx - px[i];
+                            nodePushY[i] += ny - py[i];
+                            nodePushZ[i] += nz - pz[i];
+                            px[i] = nx;
+                            py[i] = ny;
+                            pz[i] = nz;
+                            touchedSolid = true;
+                            nodeHitSolid[i] = true;
+                            nodeFriction[i] = Math.max(nodeFriction[i], Mth.clamp(colOut[3], 0.0D, 0.95D));
+                            if (i == n - 1) {
+                                tipTouchedSolid = true;
+                            }
+                        }
+                    }
                 }
             }
 
@@ -951,6 +986,32 @@ public final class HyphalVerletRope {
                 }
             }
 
+            if (surfaceCollider != null) {
+                for (int i = 0; i < n; i++) {
+                    if (invMass[i] == 0.0D) {
+                        continue;
+                    }
+                    if (surfaceCollider.resolve(px[i], py[i], pz[i], colOut)) {
+                        double nx = colOut[0];
+                        double ny = colOut[1];
+                        double nz = colOut[2];
+                        nodePushX[i] += nx - px[i];
+                        nodePushY[i] += ny - py[i];
+                        nodePushZ[i] += nz - pz[i];
+                        px[i] = nx;
+                        py[i] = ny;
+                        pz[i] = nz;
+                        touchedSolid = true;
+                        nodeHitSolid[i] = true;
+                        nodeFriction[i] = Math.max(nodeFriction[i], Mth.clamp(colOut[3], 0.0D, 0.95D));
+                        if (i == n - 1) {
+                            tipTouchedSolid = true;
+                        }
+                    }
+                }
+                pinEndpoints(px, py, pz, n, anchorA, anchorB, pinStart, pinEnd);
+            }
+
             // Rayleigh longitudinal stretch damping along segments
             if (safeStretchDamp > 1.0E-4D) {
                 for (int i = 0; i < n - 1; i++) {
@@ -983,6 +1044,11 @@ public final class HyphalVerletRope {
                     oy[i + 1] += uy * relAlong * wB;
                     oz[i + 1] += uz * relAlong * wB;
                 }
+            }
+
+            if (safeStretchDamp > 1.0E-4D && safeBend > 1.0E-4D && n >= 3) {
+                applyTransverseRayleighDamping(
+                        px, py, pz, ox, oy, oz, invMass, n, safeStretchDamp * Math.min(0.35D, safeBend * 0.5D));
             }
 
             for (int i = 0; i < n; i++) {
@@ -1054,6 +1120,72 @@ public final class HyphalVerletRope {
         double kineticEnergy = unpinnedCount > 0 ? keSum / unpinnedCount : 0.0D;
         return new StepOutcome(
                 touchedSolid, inFluid, inHazardFluid, maxStrain, maxStrainIdx, kineticEnergy, tipTouchedSolid);
+    }
+
+    /**
+     * Scales solver sub-iteration count with node count so long strands (16..32 nodes)
+     * converge without leaning heavily on post-step strain clamping.
+     */
+    public static int computeAdaptiveSubIterations(int constraintIterations, int nodeCount, int substeps) {
+        int safeIters = Math.max(1, constraintIterations);
+        int baseSubIters = substeps > 1 ? Math.max(2, (safeIters + 1) / 2) : safeIters;
+        int scaled = nodeCount > 8 ? Math.max(baseSubIters, nodeCount / 2) : baseSubIters;
+        return Math.min(MAX_ADAPTIVE_SUB_ITERATIONS, scaled);
+    }
+
+    /**
+     * Damps high-frequency alternating (zig-zag) transverse velocities on node triplets
+     * while preserving rigid-body pendulum motion.
+     */
+    public static void applyTransverseRayleighDamping(
+            double[] px,
+            double[] py,
+            double[] pz,
+            double[] ox,
+            double[] oy,
+            double[] oz,
+            double[] invMass,
+            int n,
+            double damping) {
+        if (n < 3 || damping <= 1.0E-4D) {
+            return;
+        }
+        double factor = Mth.clamp(damping, 0.0D, 0.45D);
+        double halfFactor = factor * 0.5D;
+        for (int i = 0; i < n - 2; i++) {
+            int mid = i + 1;
+            if (invMass[mid] <= 0.0D) {
+                continue;
+            }
+            int b = i + 2;
+            double vAX = px[i] - ox[i];
+            double vAY = py[i] - oy[i];
+            double vAZ = pz[i] - oz[i];
+            double vMX = px[mid] - ox[mid];
+            double vMY = py[mid] - oy[mid];
+            double vMZ = pz[mid] - oz[mid];
+            double vBX = px[b] - ox[b];
+            double vBY = py[b] - oy[b];
+            double vBZ = pz[b] - oz[b];
+
+            double rx = vMX - 0.5D * (vAX + vBX);
+            double ry = vMY - 0.5D * (vAY + vBY);
+            double rz = vMZ - 0.5D * (vAZ + vBZ);
+
+            ox[mid] += rx * factor;
+            oy[mid] += ry * factor;
+            oz[mid] += rz * factor;
+            if (invMass[i] > 0.0D) {
+                ox[i] -= rx * halfFactor;
+                oy[i] -= ry * halfFactor;
+                oz[i] -= rz * halfFactor;
+            }
+            if (invMass[b] > 0.0D) {
+                ox[b] -= rx * halfFactor;
+                oy[b] -= ry * halfFactor;
+                oz[b] -= rz * halfFactor;
+            }
+        }
     }
 
     private static Vec3 resolveSolidCollision(Vec3 node, Predicate<BlockPos> isSolidBlock) {

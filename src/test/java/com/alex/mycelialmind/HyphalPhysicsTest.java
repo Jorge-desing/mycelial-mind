@@ -1381,4 +1381,91 @@ class HyphalPhysicsTest {
                 HyphalVerletRope.tendonVibrationOffset(HyphalMorphology.TENDON, true, 1.5F, 0.5F, 1.0F, false),
                 1.0E-5F);
     }
+
+    @Test
+    void adaptiveSubIterationsScaleWithNodeCountAndRespectCap() {
+        assertEquals(3, HyphalVerletRope.computeAdaptiveSubIterations(5, 4, 2));
+        assertEquals(5, HyphalVerletRope.computeAdaptiveSubIterations(5, 4, 1));
+        assertTrue(HyphalVerletRope.computeAdaptiveSubIterations(5, 16, 2) >= 8);
+        assertTrue(HyphalVerletRope.computeAdaptiveSubIterations(5, 24, 2) >= 12);
+        assertEquals(
+                HyphalVerletRope.MAX_ADAPTIVE_SUB_ITERATIONS, HyphalVerletRope.computeAdaptiveSubIterations(5, 48, 2));
+        assertEquals(16, HyphalVerletRope.MAX_ADAPTIVE_SUB_ITERATIONS);
+    }
+
+    @Test
+    void transverseRayleighDampingQuellsZigZagWithoutStoppingPendulum() {
+        int n = 7;
+        double[] px = new double[n];
+        double[] py = new double[n];
+        double[] pz = new double[n];
+        double[] oxZig = new double[n];
+        double[] oyZig = new double[n];
+        double[] ozZig = new double[n];
+        double[] invMass = new double[n];
+        for (int i = 0; i < n; i++) {
+            px[i] = i * 0.5D;
+            invMass[i] = (i == 0 || i == n - 1) ? 0.0D : 1.0D;
+            double vZig = (i == 0 || i == n - 1) ? 0.0D : ((i & 1) == 0 ? 0.15D : -0.15D);
+            oxZig[i] = px[i];
+            oyZig[i] = py[i] - vZig;
+            ozZig[i] = pz[i];
+        }
+        double keBefore = 0.0D;
+        for (int i = 1; i < n - 1; i++) {
+            double vy = py[i] - oyZig[i];
+            keBefore += vy * vy;
+        }
+        HyphalVerletRope.applyTransverseRayleighDamping(px, py, pz, oxZig, oyZig, ozZig, invMass, n, 0.25D);
+        double keAfter = 0.0D;
+        for (int i = 1; i < n - 1; i++) {
+            double vy = py[i] - oyZig[i];
+            keAfter += vy * vy;
+        }
+        assertTrue(keAfter < keBefore * 0.65D, "Transverse Rayleigh damping must quell zig-zag kinetic energy");
+
+        double[] oxPend = new double[n];
+        double[] oyPend = new double[n];
+        double[] ozPend = new double[n];
+        for (int i = 0; i < n; i++) {
+            oxPend[i] = px[i];
+            oyPend[i] = py[i] - 0.15D;
+            ozPend[i] = pz[i];
+        }
+        HyphalVerletRope.applyTransverseRayleighDamping(px, py, pz, oxPend, oyPend, ozPend, invMass, n, 0.25D);
+        for (int i = 2; i < n - 2; i++) {
+            assertEquals(
+                    0.15D,
+                    py[i] - oyPend[i],
+                    1.0E-9D,
+                    "Uniform rigid-body pendulum velocity must not be damped by interior triplets");
+        }
+    }
+
+    @Test
+    void sweptAntiTunnelingStopsFastNodeCrossingThinWallAndPostStrainClampStaysOutsideSolid() {
+        Vec3 root = new Vec3(0.0D, 5.0D, 0.0D);
+        Vec3 tip = new Vec3(0.0D, 2.0D, 0.0D);
+        Vec3[] pos = new Vec3[] {root, new Vec3(0.0D, 4.0D, 0.0D), tip};
+        Vec3[] prev = new Vec3[] {root, new Vec3(-0.60D, 4.0D, 0.0D), tip};
+        HyphalVerletRope.SurfaceCollider thinWall = (x, y, z, out) -> {
+            if (x >= 0.25D && x <= 0.50D) {
+                out[0] = 0.24D;
+                out[1] = y;
+                out[2] = z;
+                out[3] = 0.2D;
+                return true;
+            }
+            return false;
+        };
+        HyphalVerletRope.SolverWorkspace ws = new HyphalVerletRope.SolverWorkspace();
+        HyphalVerletRope.StepOutcome outcome = HyphalVerletRope.stepVerletAdvanced(
+                pos, prev, root, tip, true, true, 1.5D, 0.0D, 1.0D, 0.0D, Vec3.ZERO, 0.0D, 0.0D, 4, 1, 0.12D, thinWall,
+                null, -1.0F, 0.0F, ws, 0.0F, 1.25D, 0.0D, 0.0D);
+        assertTrue(outcome.touchedSolid(), "Swept anti-tunneling must detect fast node crossing thin wall");
+        assertFalse(
+                pos[1].x >= 0.25D && pos[1].x <= 0.50D,
+                "Node must not remain embedded inside the thin wall after strain limiting");
+        assertTrue(pos[1].x <= 0.25D, "Fast node must be stopped on the entry side of the thin wall");
+    }
 }

@@ -642,3 +642,12 @@
   - Reforzado `HyphalPhysicsTest.xpbdBendingComplianceAndPassStraightenKinksAndStabilizeMorphologies` (`py[1] < 0.8D`) y chequeo `relaxed_sag == unprimed_sag` en `hyphal_physics_lab.py`.
 - **Archivos / Símbolos:** `.agents/skills/mycelial-hyphal-physics/{references/xpbd-cosserat-guide.md,scripts/hyphal_physics_lab.py}`, `HyphalVerletRope.java`, `HyphalVeinEntity.java`, `HyphalPhysicsTest.java`.
 - **Verificación / Skills / Estado:** Local: `hyphal_physics_lab.py` (`all_stable: true`, `relaxed_sag = 0.7848`), `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `@GameTest` aislado `hyphal_verlet_filament`, `run_deslop_check` (`0` hallazgos). Skill actualizada: `mycelial-hyphal-physics`.
+
+## [2027-01-01 20:18] — Precisión y estabilidad del solver XPBD en HyphalVerletRope
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - `HyphalVerletRope.java`: se implementó escalado adaptativo `computeAdaptiveSubIterations` (escala `nodeCount / 2` para `n > 8` con tope `MAX_ADAPTIVE_SUB_ITERATIONS = 16`), amortiguación Rayleigh de flexión transversal `applyTransverseRayleighDamping` sobre tripletas `(i, i+1, i+2)` (disipa zig-zag sin frenar el péndulo rígido) y anti-tunneling continuo barrido `ox -> px` (`SWEPT_COLLISION_THRESHOLD_SQ = 0.35D * 0.35D`) más proyección final contra `surfaceCollider` tras el *strain-limiting* (todo cero-GC reutilizando `colOut`).
+  - `HyphalPhysicsTest.java`: se añadieron 3 pruebas JUnit 5 (`adaptiveSubIterationsScaleWithNodeCountAndRespectCap`, `transverseRayleighDampingQuellsZigZagWithoutStoppingPendulum`, `sweptAntiTunnelingStopsFastNodeCrossingThinWallAndPostStrainClampStaysOutsideSolid`).
+  - `hyphal_physics_lab.py`: se añadió `simulate_solver_precision_suite()` (`adaptive_sub_iters`: `n24=12`, `n32=16`, `n48=16`; `zigzag_ke_ratio=0.0578`; `swept_thin_wall_hit=true`; `all_stable=true`).
+- **Archivos / Símbolos:** `src/main/java/com/alex/mycelialmind/hive/HyphalVerletRope.java`, `src/test/java/com/alex/mycelialmind/HyphalPhysicsTest.java`, `.agents/skills/mycelial-hyphal-physics/scripts/hyphal_physics_lab.py`, `.agents/skills/mycelial-hyphal-physics/SKILL.md`, 4 archivos sincronizados por `codemode_sync.py --sync` (`391 -> 394` JUnit).
+- **Verificación / Skills / Estado:** `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `run_deslop_check` (`0` hallazgos), `hyphal_physics_lab.py` (`all_stable: true`), `validate_agent_skills.py` (`24` skills, `97` links) en verde. Skill actualizada: `mycelial-hyphal-physics`.
